@@ -78,16 +78,10 @@ export function Right() {
                         </>
                       ) : (
                         <>
-                          <a
-                            href={'#' + (r.member ? 'post/' : 'thread/') + r.id}
-                          >
-                            {r.title}
-                          </a>
+                          <a href={'#' + ('member' in r ? 'post/' : 'thread/') + r.id}>{r.title}</a>
                           <small>
-                            {r.member?.username ||
-                              r.username ||
-                              'Deleted member'}{' '}
-                            · {when(r.last_post_at || r.created_at)}
+                            {r.member?.username || r.username || 'Deleted member'} ·{' '}
+                            {when(r.last_post_at || r.created_at)}
                           </small>
                         </>
                       )}

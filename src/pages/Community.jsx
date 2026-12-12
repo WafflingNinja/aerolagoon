@@ -40,7 +40,7 @@ export function Shoutbox() {
                   </small>
                 </div>
                 {s.body}
-                {staff(me)&&<Mod action="remove shout" id={s.id}/>}
+                {staff(me) && <Mod action="remove shout" id={s.id} />}
               </div>
             ))
         ) : (
@@ -49,9 +49,7 @@ export function Shoutbox() {
       </div>
       <div className="row">
         {page > 1 && <button onClick={() => set(page - 1)}>Newer</button>}
-        {items?.length > 6 && (
-          <button onClick={() => set(page + 1)}>Older</button>
-        )}
+        {items?.length > 6 && <button onClick={() => set(page + 1)}>Older</button>}
       </div>
       {me ? (
         <Form
@@ -171,8 +169,7 @@ function Mail() {
   if (!data) return <Feedback state={state} />
   const list = Array.isArray(data),
     rows = list ? data : data.messages
-  if (!list && !data.room)
-    return <Empty>This conversation is not in your inbox.</Empty>
+  if (!list && !data.room) return <Empty>This conversation is not in your inbox.</Empty>
   return (
     <>
       {!list && (
@@ -199,11 +196,8 @@ function Mail() {
       {list ? (
         rows.slice(0, 15).map((m) => (
           <div key={m.id} className="notice">
-            {m.partner && <Person user={m.partner} />}{' '}
-            {m.unread > 0 && <b>{m.unread} unread </b>}
-            <a href={'#messages/' + (m.conversation_id || m.id)}>
-              {m.body.slice(0, 110)}
-            </a>
+            {m.partner && <Person user={m.partner} />} {m.unread > 0 && <b>{m.unread} unread </b>}
+            <a href={'#messages/' + (m.conversation_id || m.id)}>{m.body.slice(0, 110)}</a>
             <small>{when(m.created_at)}</small>
           </div>
         ))
@@ -213,27 +207,17 @@ function Mail() {
             .slice(0, 15)
             .reverse()
             .map((m) => (
-              <div
-                key={m.id}
-                className={'message ' + (m.sender === me.id ? 'outgoing' : '')}
-              >
+              <div key={m.id} className={'message ' + (m.sender === me.id ? 'outgoing' : '')}>
                 {m.body}
                 <small>
-                  {when(m.created_at)}{' '}
-                  {m.sender === me.id && (m.read_at ? ' · Read' : ' · Sent')}
+                  {when(m.created_at)} {m.sender === me.id && (m.read_at ? ' · Read' : ' · Sent')}
                 </small>
               </div>
             ))}
         </div>
       )}
-      <Pages
-        page={page}
-        more={rows.length > 15}
-        base={'messages/' + (id || 'inbox')}
-      />
-      {!list && data.room.partner && (
-        <Compose partner={data.room.partner.username} />
-      )}
+      <Pages page={page} more={rows.length > 15} base={'messages/' + (id || 'inbox')} />
+      {!list && data.room.partner && <Compose partner={data.room.partner.username} />}
     </>
   )
 }
@@ -258,4 +242,4 @@ export function Community() {
     </Panel>
   )
 }
-import {Mod,staff} from '../components/Moderation'
+import { Mod, staff } from '../components/Moderation'

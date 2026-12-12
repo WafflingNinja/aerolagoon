@@ -1,7 +1,63 @@
 import React from 'react'
-import {Panel,useApp,when} from '../components/ui'
-import {Art} from '../assets/svg/Art'
-export function Home(){const {categories}=useApp();return <>{categories.map(c=>{
- const latest=c.boards.map(b=>b.latest).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at))[0]
- return <Panel key={c.id} title={c.name} icon={c.icon} className="directory" extra={<small className="totals" title={c.description+' Latest: '+(latest?.title||'None')}>{c.boards.reduce((s,b)=>s+b.threads,0)} threads · {c.boards.reduce((s,b)=>s+b.posts,0)} posts</small>}>
- {c.boards.map(b=><div key={b.id} className="board"><Art name={b.icon} size={43}/><div className="subject"><a href={'#board/'+b.id}>{b.name}</a><small>{b.description}</small></div><div className="numbers"><strong>{b.threads}</strong><small>Threads</small></div><div className="numbers"><strong>{b.posts}</strong><small>Posts</small></div><div className="latest">{b.latest?<><a href={'#post/'+b.latest.post}>{b.latest.title}</a><small>{b.latest.username||'Deleted member'} · {when(b.latest.at)}</small></>:'No posts yet'}</div></div>)}</Panel>})}</>}
+import { Panel, useApp, when } from '../components/ui'
+import { Art } from '../assets/svg/Art'
+export function Home() {
+  const { categories } = useApp()
+  return (
+    <>
+      {categories.map((c) => {
+        const latest = c.boards
+          .map((b) => b.latest)
+          .filter(Boolean)
+          .sort((a, b) => b.at.localeCompare(a.at))[0]
+        return (
+          <Panel
+            key={c.id}
+            title={c.name}
+            icon={c.icon}
+            className="directory"
+            extra={
+              <small
+                className="totals"
+                title={c.description + ' Latest: ' + (latest?.title || 'None')}
+              >
+                {c.boards.reduce((s, b) => s + b.threads, 0)} threads ·{' '}
+                {c.boards.reduce((s, b) => s + b.posts, 0)} posts
+              </small>
+            }
+          >
+            {c.boards.map((b) => (
+              <div key={b.id} className="board">
+                <Art name={b.icon} size={43} />
+                <div className="subject">
+                  <a href={'#board/' + b.id}>{b.name}</a>
+                  <small>{b.description}</small>
+                </div>
+                <div className="numbers">
+                  <strong>{b.threads}</strong>
+                  <small>Threads</small>
+                </div>
+                <div className="numbers">
+                  <strong>{b.posts}</strong>
+                  <small>Posts</small>
+                </div>
+                <div className="latest">
+                  {b.latest ? (
+                    <>
+                      <a href={'#post/' + b.latest.post}>{b.latest.title}</a>
+                      <small>
+                        {b.latest.username || 'Deleted member'} · {when(b.latest.at)}
+                      </small>
+                    </>
+                  ) : (
+                    'No posts yet'
+                  )}
+                </div>
+              </div>
+            ))}
+          </Panel>
+        )
+      })}
+    </>
+  )
+}

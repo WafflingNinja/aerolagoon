@@ -12,10 +12,15 @@ import './styles/base.css'
 import './styles/forum.css'
 import { widgets, connect } from './api/community'
 import { BellMenu, Community } from './pages/Community'
-import {staff} from './components/Moderation'
-const Admin=React.lazy(()=>import('./pages/Admin'))
+import { staff } from './components/Moderation'
+const Admin = React.lazy(() => import('./pages/Admin'))
 import { Left, Right, Stats } from './components/Widgets'
 import './styles/community.css'
+import { Sky, Lagoon } from './assets/svg/Lagoon'
+import { Options, Bubbles, Footer, Problem, Boundary } from './components/Extras'
+import { tone } from './lib/sound'
+import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
+import './styles/polish.css'
 const Forum = React.lazy(() =>
   import('./pages/Forum').then((m) => ({
     default: ({ name }) =>
@@ -60,15 +65,58 @@ function App() {
     return () => clearInterval(timer)
   }, [uid])
   const { name } = route
+  const [menu, open] = useState(false),
+    [notice, toast] = useState(''),
+    [online, network] = useState(navigator.onLine)
+  const theme =
+      me?.settings.theme || (localStorage.getItem('guest-theme') === 'Sunset' ? 'Sunset' : 'Day'),
+    sound = me?.settings.sound ?? localStorage.getItem('guest-sound') === 'true'
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+  useEffect(() => {
+    const watch = () => network(navigator.onLine),
+      escape = (e) => {
+        if (e.key === 'Escape') {
+          open(false)
+          document.querySelectorAll('nav details').forEach((d) => (d.open = false))
+        }
+      },
+      click = (e) => {
+        if (sound && e.target.closest('button')) tone(400)
+        document.querySelectorAll('nav details[open]').forEach((d) => {
+          if (!d.contains(e.target)) d.open = false
+        })
+      }
+    addEventListener('online', watch)
+    addEventListener('offline', watch)
+    addEventListener('keydown', escape)
+    addEventListener('click', click)
+    return () => {
+      removeEventListener('online', watch)
+      removeEventListener('offline', watch)
+      removeEventListener('keydown', escape)
+      removeEventListener('click', click)
+    }
+  }, [sound])
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => toast(''), 3500)
+    return () => clearTimeout(timer)
+  }, [notice])
   const [data, populate] = useState(),
     [events, update] = useState({})
   useEffect(
     () =>
       connect(uid, (table, type, row) => {
+        if (type === 'INSERT' && table === 'notifications') {
+          toast(row.label)
+          if (sound) tone(row.target.startsWith('messages/') ? 855 : 730)
+        }
         if (table === 'all') bump((v) => v + 1)
         else update((prev) => ({ ...prev, [table]: (prev[table] || 0) + 1 }))
       }),
-    [uid],
+    [uid, sound],
   )
   useEffect(() => {
     let active = true
@@ -88,17 +136,32 @@ function App() {
         revision,
         widgets: data,
         events,
+        theme,
+        sound,
         refresh: () => bump((x) => x + 1),
       }}
     >
       <Paint />
-      <div className="sky" />
+      <Sky />
+      <Bubbles />
+      <a
+        className="skip"
+        href="#home"
+        onClick={(e) => {
+          e.preventDefault()
+          document.querySelector('main').focus()
+        }}
+      >
+        Skip to content
+      </a>
+      <div role="status" className={notice ? 'toast' : ''}>
+        {notice && <>New activity: {notice}</>}
+      </div>
       <header
         onClick={(e) => {
+          if (e.target.closest('a')) open(false)
           if (e.target.closest('a'))
-            document
-              .querySelectorAll('header details')
-              .forEach((d) => (d.open = false))
+            document.querySelectorAll('header details').forEach((d) => (d.open = false))
         }}
       >
         <nav>
@@ -106,98 +169,130 @@ function App() {
             <Art name="globe" size={50} />
             AeroLagoon
           </a>
-          <a href="#forums">Forums</a>
-          <a href="#members">Members</a>
-          <a href="#search">Search</a>
-          <span className="spacer" />
-          {me ? (
-            <>
-              <a href="#messages">Messages</a>
-              <BellMenu />
-              {staff(me)&&<a href="#admin">Staff</a>}
-              <details>
-                <summary>My lagoon</summary>
-                <div className="dropdown">
-                  <Person user={me} />
-                  <a href="#saved">Bookmarks</a>
-                  <a href="#following">Following</a>
-                  <a href="#unread">Unread discussions</a>
-                </div>
-              </details>
-              <button
-                className="gel"
-                onClick={() =>
-                  logout()
-                    .then(() => (location.hash = 'home'))
-                    .catch(fail)
-                }
-              >
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <a href="#login">Log in</a>
-              <a href="#register" className="gel lime">
-                Register
-              </a>
-            </>
-          )}
+          <button
+            className="mobile gel"
+            aria-controls="links"
+            aria-expanded={menu}
+            aria-label="Menu"
+            onClick={() => open(!menu)}
+          >
+            <Menu size={20} />
+          </button>
+          <div id="links" className={menu ? 'navlinks expanded' : 'navlinks'}>
+            <a href="#home">
+              <House size={17} /> Home
+            </a>
+            <a href="#forums">
+              <MessagesSquare size={17} /> Forums
+            </a>
+            <a href="#members">
+              <Users size={17} /> Members
+            </a>
+            <a href="#search">
+              <Search size={17} /> Search
+            </a>
+            <span className="spacer" />
+            {me ? (
+              <>
+                <a href="#messages">Messages</a>
+                <BellMenu />
+                {staff(me) && <a href="#admin">Staff</a>}
+                <details>
+                  <summary>My lagoon</summary>
+                  <div className="dropdown">
+                    <Person user={me} />
+                    <a href="#saved">Bookmarks</a>
+                    <a href="#following">Following</a>
+                    <a href="#unread">Unread discussions</a>
+                  </div>
+                </details>
+                <button
+                  className="gel"
+                  onClick={() =>
+                    logout()
+                      .then(() => (location.hash = 'home'))
+                      .catch(fail)
+                  }
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <a href="#login">Log in</a>
+                <a href="#register" className="gel lime">
+                  Register
+                </a>
+              </>
+            )}
+          </div>
+          <Options />
         </nav>
       </header>
       <main tabIndex="-1">
         {name === 'home' && (
           <div className="welcome">
-            <h1>Welcome to AeroLagoon!</h1>
-            <p>{data?.site.tagline}</p>
-            <Stats />
-            {!me && (
-              <a className="gel lime" href="#register">
-                Join the lagoon
-              </a>
-            )}
+            <Lagoon />
+            <div className="intro">
+              <h1>Welcome to AeroLagoon!</h1>
+              <p>{data?.site.tagline}</p>
+              <Stats />
+              {!me && (
+                <a className="gel lime" href="#register">
+                  Join the lagoon
+                </a>
+              )}
+            </div>
           </div>
         )}
         <div className="layout">
           <Left />
           <div className="center" key={route.hash + uid}>
-            {!categories || error ? (
-              <Feedback state={{ error }} />
-            ) : [
-                'messages',
-                'compose',
-                'notifications',
-                'saved',
-                'following',
-                'unread',
-              ].includes(name) && !me ? (
-              <Auth />
-            ) : ['messages', 'compose', 'notifications'].includes(name) ? (
-              <Community />
-            ) : name === 'login' || name === 'register' ? (
-              <Auth register={name === 'register'} />
-            ) : name==='admin'? <React.Suspense fallback="Opening dashboard…"><Admin/></React.Suspense> : name === 'members' || name === 'member' ? (
-              <Members />
-            ) : [
-                'search',
-                'board',
-                'thread',
-                'post',
-                'saved',
-                'following',
-                'latest',
-                'unread',
-              ].includes(name) ? (
-              <React.Suspense fallback={<p>Opening discussion…</p>}>
-                <Forum name={name} />
-              </React.Suspense>
-            ) : (
-              <Home />
-            )}
+            <Boundary>
+              {!online ? (
+                <Problem code="offline" />
+              ) : error ? (
+                <Problem code="500" />
+              ) : !categories ? (
+                <Feedback state={{ error }} />
+              ) : ['messages', 'compose', 'notifications', 'saved', 'following', 'unread'].includes(
+                  name,
+                ) && !me ? (
+                <Auth />
+              ) : ['messages', 'compose', 'notifications'].includes(name) ? (
+                <Community />
+              ) : name === 'login' || name === 'register' ? (
+                <Auth register={name === 'register'} />
+              ) : name === 'admin' ? (
+                <React.Suspense fallback="Opening dashboard…">
+                  <Admin />
+                </React.Suspense>
+              ) : name === 'members' || name === 'member' ? (
+                <Members />
+              ) : [
+                  'search',
+                  'board',
+                  'thread',
+                  'post',
+                  'saved',
+                  'following',
+                  'latest',
+                  'unread',
+                ].includes(name) ? (
+                <React.Suspense fallback={<p>Opening discussion…</p>}>
+                  <Forum name={name} />
+                </React.Suspense>
+              ) : ['home', 'forums'].includes(name) ? (
+                <Home />
+              ) : (
+                <Problem code="404" />
+              )}
+            </Boundary>
           </div>
           <Right />
         </div>
       </main>
+      <Footer />
     </AppContext.Provider>
   )
 }

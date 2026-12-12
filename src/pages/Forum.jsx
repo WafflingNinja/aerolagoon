@@ -16,10 +16,7 @@ import { Art } from '../assets/svg/Art'
 import { Pin, Lock } from 'lucide-react'
 function Tag({ t, action, children }) {
   return (
-    <Action
-      className="gel white"
-      run={() => rpc('tag_thread', { tid: t.id, action })}
-    >
+    <Action className="gel white" run={() => rpc('tag_thread', { tid: t.id, action })}>
       {children}
     </Action>
   )
@@ -30,9 +27,7 @@ export function Board() {
       route: { id, name, page },
       categories,
     } = useApp(),
-    board = categories
-      .flatMap((c) => c.boards)
-      .find((b) => b.id === Number(id)),
+    board = categories.flatMap((c) => c.boards).find((b) => b.id === Number(id)),
     state = useData(() => discussions(name, id, page)),
     [newTopic, set] = useState(false)
   const title =
@@ -87,8 +82,7 @@ export function Board() {
               {t.unread && <strong className="badge">New</strong>}{' '}
               <a href={'#thread/' + t.id}>{t.title}</a>
               <small>
-                {t.username || 'Deleted member'} · {when(t.last_post_at)} ·{' '}
-                {t.board}
+                {t.username || 'Deleted member'} · {when(t.last_post_at)} · {t.board}
               </small>
               <p>{t.description}</p>
             </div>
@@ -105,11 +99,7 @@ export function Board() {
           </div>
         ))
       )}
-      <Pages
-        base={`${name}/${id || 'all'}`}
-        page={page}
-        more={state.data?.length > 15}
-      />
+      <Pages base={`${name}/${id || 'all'}`} page={page} more={state.data?.length > 15} />
     </Panel>
   )
 }
@@ -122,7 +112,8 @@ function Post({ p, t, quote }) {
         <Person user={p.member} />
         {p.member && <span className="badge">{p.member.rank}</span>}
         <span className="spacer" />
-        <Report kind="post" id={p.id}/>{!p.op&&staff(me)&&<Mod action="delete post" id={p.id}/>}
+        <Report kind="post" id={p.id} />
+        {!p.op && staff(me) && <Mod action="delete post" id={p.id} />}
         <a href={'#post/' + p.id}>
           <small>
             {when(p.created_at)}
@@ -149,9 +140,7 @@ function Post({ p, t, quote }) {
       ) : (
         <Body text={p.body} />
       )}
-      {p.member?.signature && (
-        <small className="signature">{p.member.signature}</small>
-      )}
+      {p.member?.signature && <small className="signature">{p.member.signature}</small>}
       <div className="row tools">
         {['bubble', 'star', 'heart', 'clover'].map((kind) =>
           me ? (
@@ -181,14 +170,10 @@ function Post({ p, t, quote }) {
             <button onClick={() => quote(p)}>Quote</button>
             {me.id === p.author && (
               <>
-                <button onClick={() => set(!editing)}>
-                  {editing ? 'Cancel' : 'Edit'}
-                </button>
+                <button onClick={() => set(!editing)}>{editing ? 'Cancel' : 'Edit'}</button>
                 <Action
                   run={async () => {
-                    if (
-                      confirm(`Delete this ${p.op ? 'whole thread' : 'post'}?`)
-                    ) {
+                    if (confirm(`Delete this ${p.op ? 'whole thread' : 'post'}?`)) {
                       await rpc('change_post', { pid: p.id })
                       if (p.op) location.hash = 'board/' + t.board_id
                     }
@@ -211,11 +196,10 @@ export function Thread() {
     } = useApp(),
     route = useApp().route,
     [quote, set] = useState(null),
-    events=useApp().events,
-    state = useData(() => thread(id, route.page, name === 'post', me), [me?.id,events.reactions])
+    events = useApp().events,
+    state = useData(() => thread(id, route.page, name === 'post', me), [me?.id, events.reactions])
   useEffect(() => {
-    if (state.data && name === 'post')
-      document.getElementById('entry' + id)?.scrollIntoView()
+    if (state.data && name === 'post') document.getElementById('entry' + id)?.scrollIntoView()
   }, [!!state.data])
   if (!state.data)
     return state.loading || state.error ? (
@@ -231,7 +215,8 @@ export function Thread() {
       <div className="row">
         <a href={'#board/' + t.board_id}>‹ {t.board}</a>
         <small>
-          {t.views} views · {t.replies} replies
+          {t.views} {t.views === 1 ? 'view' : 'views'} · {t.replies}{' '}
+          {t.replies === 1 ? 'reply' : 'replies'}
         </small>
         <span className="spacer" />
         {me && (
@@ -245,7 +230,8 @@ export function Thread() {
           </>
         )}
       </div>
-      <ThreadTools t={t}/><p>{t.description}</p>
+      <ThreadTools t={t} />
+      <p>{t.description}</p>
       {posts.slice(0, 10).map((p) => (
         <Post
           key={p.id}
@@ -297,17 +283,14 @@ export function Search() {
     term = params.get('q') || '',
     ordering = params.get('order') || 'relevance'
   const state = useData(() =>
-    term
-      ? rpc('search_forum', { term, ordering, pg: page })
-      : Promise.resolve([]),
+    term ? rpc('search_forum', { term, ordering, pg: page }) : Promise.resolve([]),
   )
   return (
     <Panel title="Search the lagoon" icon="globe">
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          location.hash =
-            'search/' + new URLSearchParams(new FormData(e.currentTarget))
+          location.hash = 'search/' + new URLSearchParams(new FormData(e.currentTarget))
         }}
       >
         <label>
@@ -345,4 +328,4 @@ export function Search() {
     </Panel>
   )
 }
-import {ThreadTools,Report,Mod,staff} from '../components/Moderation'
+import { ThreadTools, Report, Mod, staff } from '../components/Moderation'

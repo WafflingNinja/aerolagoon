@@ -1,0 +1,144 @@
+import React, { useEffect, useState } from 'react'
+import { Volume2, VolumeX, Sun, Sunset } from 'lucide-react'
+import { Art } from '../assets/svg/Art'
+import { prefs } from '../api/auth'
+import { useApp, Empty, Panel } from './ui'
+import { Stats } from './Widgets'
+import { tone } from '../lib/sound'
+export function Options() {
+  const { me, theme, sound, refresh } = useApp(),
+    [error, set] = useState(false)
+  async function change(key, value) {
+    set(false)
+    if (me) {
+      try {
+        await prefs({ ['p_' + key]: value })
+      } catch {
+        set(true)
+        return
+      }
+    } else localStorage.setItem('guest-' + key, value)
+    refresh()
+  }
+  return (
+    <div className="row options">
+      <button
+        className="gel"
+        title={'Switch to ' + (theme === 'Day' ? 'Sunset' : 'Day')}
+        aria-label="Switch theme"
+        onClick={() => change('theme', theme === 'Day' ? 'Sunset' : 'Day')}
+      >
+        {theme === 'Day' ? <Sun size={19} /> : <Sunset size={19} />}
+        <span>{theme}</span>
+      </button>
+      <button
+        className="gel"
+        aria-label="Sound"
+        aria-pressed={sound}
+        onClick={() => {
+          if (!sound) tone()
+          change('sound', !sound)
+        }}
+      >
+        {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
+      </button>
+      {error && <small role="alert">Could not save preference</small>}
+    </div>
+  )
+}
+export function Bubbles() {
+  const { sound } = useApp()
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const sky = document.querySelector('.sky svg')
+    let id
+    function scroll() {
+      if (!id)
+        id = requestAnimationFrame(() => {
+          sky.style.transform = `translateY(${-Math.min(scrollY / 30, 24)}px)`
+          id = 0
+        })
+    }
+    addEventListener('scroll', scroll)
+    return () => {
+      removeEventListener('scroll', scroll)
+      cancelAnimationFrame(id)
+    }
+  }, [])
+  return (
+    <div className="bubbles" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <span
+          key={i}
+          className="soap"
+          style={{
+            left: `${i % 2 ? 96 - (i % 4) : 1 + (i % 3)}%`,
+            width: 18 + ((i * 23) % 48),
+            animationDuration: `${18 + i * 2}s`,
+            animationDelay: `${-i * 7}s`,
+          }}
+          onPointerDown={(e) => {
+            if (sound) tone(940)
+            const bubble = e.currentTarget
+            bubble.classList.add('pop')
+            setTimeout(() => bubble.classList.remove('pop'), 1600)
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+export function Footer() {
+  const { theme } = useApp(),
+    [date, set] = useState(new Date())
+  useEffect(() => {
+    const t = setInterval(() => set(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <footer>
+      <div className="row">
+        <b>© {date.getFullYear()} AeroLagoon</b>
+        <a href="#home">Home</a>
+        <a href="#forums">Forums</a>
+        <a href="#members">Members</a>
+        <span className="spacer" />
+        <Stats />
+        <span>{theme}</span>
+        <time>{date.toLocaleTimeString()}</time>
+      </div>
+      <div className="shoal">
+        <Art name="clownfish" size={42} />
+        <Art name="fish" size={30} />
+        <Art name="fish" size={22} />
+      </div>
+    </footer>
+  )
+}
+export function Problem({ code }) {
+  const text = {
+    403: 'This part of the lagoon is restricted.',
+    404: 'This page has drifted away.',
+    500: 'Something went wrong while opening this page.',
+    offline: 'The lagoon is offline. Check your connection.',
+  }
+  return (
+    <Panel title={code === 'offline' ? 'Connection lost' : 'Error ' + code} icon="drop">
+      <Empty>
+        {text[code]} <a href="#home">Go home</a>{' '}
+        <button className="gel" onClick={() => location.reload()}>
+          Retry
+        </button>
+      </Empty>
+    </Panel>
+  )
+}
+export class Boundary extends React.Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? <Problem code="500" /> : this.props.children
+  }
+}

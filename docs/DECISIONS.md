@@ -1,5 +1,9 @@
 # Decisions
 
+`npm run dev:test` serves the username-login handler on loopback only, with an exact same-origin check. It uses the same project-name guard as the migrations. Production builds call the Supabase Edge Function. The demo script stores a random password in a mode-0600 ignored file, rather than publishing a credential. The demo labels identify the seeded users and each seeded thread has a demonstration description.
+
+Use Chromium for repeatable viewport tests alongside Firefox inspection. Firefox reports a rejected `__cf_bm` cookie from the Supabase WebSocket handshake. That cookie belongs to the upstream provider. Keep the real WebSocket connection and report the console finding.
+
 Thread views count distinct signed-in readers, not refreshes or anonymous requests. The editor uses `~~text~~` for underline and stores quotes as references so deleted posts are not reproduced. User-facing writes use explicit RPCs with checked identity; direct writes are denied to browser roles. The read-only presence and activity views project public fields and exclude deleted content.
 
 Setup is done. With the owner's approval, I backed up the global OpenCode configuration, added Playwright MCP, installed its Firefox browser and copied the four licensed skills (frontend-design, frontend-a11y, security-review and article-writing). OpenCode discovered all four and connected to Playwright. Firefox opened a blank page. No restart was required.

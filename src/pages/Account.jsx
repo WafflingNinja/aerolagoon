@@ -2,16 +2,7 @@ import React, { useState } from 'react'
 import { members, authenticate, saveProfile } from '../api/auth'
 import { activity } from '../api/forum'
 import { Art } from '../assets/svg/Art'
-import {
-  useApp,
-  Panel,
-  Form,
-  Person,
-  Pages,
-  useData,
-  Feedback,
-  Empty,
-} from '../components/ui'
+import { useApp, Panel, Form, Person, Pages, useData, Feedback, Empty } from '../components/ui'
 export function Auth({ register }) {
   return (
     <Panel title={register ? 'Create your account' : 'Log in'} icon="buddy">
@@ -27,9 +18,7 @@ export function Auth({ register }) {
             autoComplete="username"
             name="username"
             pattern={register ? '[A-Za-z0-9_]{3,24}' : undefined}
-            title={
-              register ? '3–24 letters, numbers or underscores' : undefined
-            }
+            title={register ? '3–24 letters, numbers or underscores' : undefined}
           />
         </label>
         {register && (
@@ -51,12 +40,7 @@ export function Auth({ register }) {
         {register && (
           <label>
             Confirm password
-            <input
-              type="password"
-              name="confirm"
-              required
-              autoComplete="new-password"
-            />
+            <input type="password" name="confirm" required autoComplete="new-password" />
           </label>
         )}
         <label>
@@ -75,29 +59,21 @@ function Edit({ u, done }) {
     <Form submit={saveProfile} after={done}>
       <fieldset>
         <legend>Choose your avatar</legend>
-        {[
-          'buddy',
-          'dolphin',
-          'fish',
-          'clownfish',
-          'clover',
-          'star',
-          'globe',
-          'heart',
-          'drop',
-        ].map((a) => (
-          <label key={a}>
-            <input
-              type="radio"
-              name="avatar"
-              value={a}
-              aria-label={a}
-              checked={avatar === a}
-              onChange={() => set(a)}
-            />
-            <Art name={a} />
-          </label>
-        ))}
+        {['buddy', 'dolphin', 'fish', 'clownfish', 'clover', 'star', 'globe', 'heart', 'drop'].map(
+          (a) => (
+            <label key={a}>
+              <input
+                type="radio"
+                name="avatar"
+                value={a}
+                aria-label={a}
+                checked={avatar === a}
+                onChange={() => set(a)}
+              />
+              <Art name={a} />
+            </label>
+          ),
+        )}
       </fieldset>
       <label>
         Status
@@ -123,14 +99,13 @@ function Activity({ user }) {
   return (
     <>
       <p>
-        <span className="badge">{user.rank}</span> · {user.posts} posts ·{' '}
-        {user.threads} threads · {user.reputation} reputation
+        <span className="badge">{user.rank}</span> · {user.posts} posts · {user.threads} threads ·{' '}
+        {user.reputation} reputation
       </p>
       <h3>Recent activity</h3>
       {state.data?.map((p) => (
         <p key={p.id}>
-          {p.op ? 'Started' : 'Replied to'}{' '}
-          <a href={'#post/' + p.id}>{p.title}</a>
+          {p.op ? 'Started' : 'Replied to'} <a href={'#post/' + p.id}>{p.title}</a>
         </p>
       ))}
     </>
@@ -156,15 +131,18 @@ export function Members() {
       {single ? (
         <>
           <Person user={u} large />
-          <MemberTools u={u}/>
-          {me&&u.id!==me.id&&<a href={'#compose/'+u.username} className="gel">Send message</a>}
+          <MemberTools u={u} />
+          {me && u.id !== me.id && (
+            <a href={'#compose/' + u.username} className="gel">
+              Send message
+            </a>
+          )}
           <p>
-            {u.role} · {u.status} · Joined{' '}
-            {new Date(u.created_at).toLocaleDateString()}
+            {u.role} · {u.status} · Joined {new Date(u.created_at).toLocaleDateString()}
           </p>
           <p>{u.bio}</p>
           <em>{u.signature}</em>
-          <Activity user={u}/>
+          <Activity user={u} />
           {me?.id === u.id && (
             <>
               <button className="gel" onClick={() => set(!edit)}>
@@ -188,4 +166,4 @@ export function Members() {
     </Panel>
   )
 }
-import {MemberTools} from '../components/Moderation'
+import { MemberTools } from '../components/Moderation'

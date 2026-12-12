@@ -1,36 +1,35 @@
 import { db, get } from './client'
 import { rpc, slice } from './forum'
 export function connect(uid, receive) {
-  let joined = false,disposed=false
+  let joined = false,
+    disposed = false
   const channel = db.channel('lagoon-' + crypto.randomUUID())
-  for (const table of uid
-    ? ['messages', 'notifications', 'shouts', 'reactions']
-    : ['shouts'])
-    channel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table },
-      (e) => receive(table, e.eventType, e.new),
+  for (const table of uid ? ['messages', 'notifications', 'shouts', 'reactions'] : ['shouts'])
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, (e) =>
+      receive(table, e.eventType, e.new),
     )
-  async function subscribe(){
-  const {data:{session}}=await db.auth.getSession()
-  if(disposed)return
-  await db.realtime.setAuth(session?.access_token||null)
-  if(disposed)return
-  channel.subscribe((status) => {
-    if (status === 'SUBSCRIBED') {
-      if (joined) receive('all')
-      joined = true
-    }
-  })
+  async function subscribe() {
+    const {
+      data: { session },
+    } = await db.auth.getSession()
+    if (disposed) return
+    await db.realtime.setAuth(session?.access_token || null)
+    if (disposed) return
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        if (joined) receive('all')
+        joined = true
+      }
+    })
   }
-  subscribe().catch(()=>receive('offline'))
+  subscribe().catch(() => receive('offline'))
   const sync = () => {
     if (!document.hidden) receive('all')
   }
   const timer = setInterval(sync, 60000)
   document.addEventListener('visibilitychange', sync)
   return () => {
-    disposed=true
+    disposed = true
     clearInterval(timer)
     document.removeEventListener('visibilitychange', sync)
     db.removeChannel(channel)
@@ -41,45 +40,25 @@ export async function widgets() {
     db.from('site_settings').select().single(),
     db.from('community').select().single(),
     db.from('members').select().neq('status', 'Offline').limit(12),
-    db
-      .from('members')
-      .select()
-      .gt('posts', 0)
-      .order('posts', { ascending: false })
-      .limit(4),
-    db
-      .from('discussions')
-      .select()
-      .order('last_post_at', { ascending: false })
-      .limit(5),
-    db
-      .from('discussions')
-      .select()
-      .eq('board_id', 2)
-      .order('id', { ascending: false })
-      .limit(3),
+    db.from('members').select().gt('posts', 0).order('posts', { ascending: false }).limit(4),
+    db.from('discussions').select().order('last_post_at', { ascending: false }).limit(5),
+    db.from('discussions').select().eq('board_id', 2).order('id', { ascending: false }).limit(3),
     db
       .from('entries')
       .select('id,title,member,created_at')
       .order('id', { ascending: false })
       .limit(4),
   ]
-  const [site,stats, online, top, latest, news, activity] = await Promise.all(
-    requests.map(get),
-  )
-  return {site, stats, online, top, latest, news, activity }
+  const [site, stats, online, top, latest, news, activity] = await Promise.all(requests.map(get))
+  return { site, stats, online, top, latest, news, activity }
 }
 export const shouts = (page) =>
-  slice(
-    db.from('shout_history').select().order('id', { ascending: false }),
-    page,
-    6,
-  )
+  slice(db.from('shout_history').select().order('id', { ascending: false }), page, 6)
 export const notices = (page) =>
   slice(
     db
       .from('notifications')
-      .select('*,profiles(username)')
+      .select('*,profiles!notifications_actor_fkey(username)')
       .order('id', { ascending: false }),
     page,
   )
@@ -95,26 +74,15 @@ export const mark = (action, item) => rpc('inbox_action', { action, item })
 export async function mail(id, page, me) {
   if (id === 'sent')
     return slice(
-      db
-        .from('messages')
-        .select()
-        .eq('sender', me)
-        .order('id', { ascending: false }),
+      db.from('messages').select().eq('sender', me).order('id', { ascending: false }),
       page,
     )
   if (!id || id === 'inbox')
-    return slice(
-      db.from('inbox').select().order('created_at', { ascending: false }),
-      page,
-    )
+    return slice(db.from('inbox').select().order('created_at', { ascending: false }), page)
   const [room, messages] = await Promise.all([
     get(db.from('inbox').select().eq('id', id).maybeSingle()),
     slice(
-      db
-        .from('messages')
-        .select()
-        .eq('conversation_id', id)
-        .order('id', { ascending: false }),
+      db.from('messages').select().eq('conversation_id', id).order('id', { ascending: false }),
       page,
     ),
   ])
