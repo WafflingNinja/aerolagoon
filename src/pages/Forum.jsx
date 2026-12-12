@@ -122,6 +122,7 @@ function Post({ p, t, quote }) {
         <Person user={p.member} />
         {p.member && <span className="badge">{p.member.rank}</span>}
         <span className="spacer" />
+        <Report kind="post" id={p.id}/>{!p.op&&staff(me)&&<Mod action="delete post" id={p.id}/>}
         <a href={'#post/' + p.id}>
           <small>
             {when(p.created_at)}
@@ -244,7 +245,7 @@ export function Thread() {
           </>
         )}
       </div>
-      <p>{t.description}</p>
+      <ThreadTools t={t}/><p>{t.description}</p>
       {posts.slice(0, 10).map((p) => (
         <Post
           key={p.id}
@@ -344,3 +345,4 @@ export function Search() {
     </Panel>
   )
 }
+import {ThreadTools,Report,Mod,staff} from '../components/Moderation'

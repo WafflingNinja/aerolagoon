@@ -38,6 +38,7 @@ export function connect(uid, receive) {
 }
 export async function widgets() {
   const requests = [
+    db.from('site_settings').select().single(),
     db.from('community').select().single(),
     db.from('members').select().neq('status', 'Offline').limit(12),
     db
@@ -63,10 +64,10 @@ export async function widgets() {
       .order('id', { ascending: false })
       .limit(4),
   ]
-  const [stats, online, top, latest, news, activity] = await Promise.all(
+  const [site,stats, online, top, latest, news, activity] = await Promise.all(
     requests.map(get),
   )
-  return { stats, online, top, latest, news, activity }
+  return {site, stats, online, top, latest, news, activity }
 }
 export const shouts = (page) =>
   slice(

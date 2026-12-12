@@ -156,6 +156,7 @@ export function Members() {
       {single ? (
         <>
           <Person user={u} large />
+          <MemberTools u={u}/>
           {me&&u.id!==me.id&&<a href={'#compose/'+u.username} className="gel">Send message</a>}
           <p>
             {u.role} · {u.status} · Joined{' '}
@@ -187,3 +188,4 @@ export function Members() {
     </Panel>
   )
 }
+import {MemberTools} from '../components/Moderation'

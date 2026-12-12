@@ -40,6 +40,7 @@ export function Shoutbox() {
                   </small>
                 </div>
                 {s.body}
+                {staff(me)&&<Mod action="remove shout" id={s.id}/>}
               </div>
             ))
         ) : (
@@ -257,3 +258,4 @@ export function Community() {
     </Panel>
   )
 }
+import {Mod,staff} from '../components/Moderation'

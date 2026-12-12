@@ -12,6 +12,8 @@ import './styles/base.css'
 import './styles/forum.css'
 import { widgets, connect } from './api/community'
 import { BellMenu, Community } from './pages/Community'
+import {staff} from './components/Moderation'
+const Admin=React.lazy(()=>import('./pages/Admin'))
 import { Left, Right, Stats } from './components/Widgets'
 import './styles/community.css'
 const Forum = React.lazy(() =>
@@ -112,6 +114,7 @@ function App() {
             <>
               <a href="#messages">Messages</a>
               <BellMenu />
+              {staff(me)&&<a href="#admin">Staff</a>}
               <details>
                 <summary>My lagoon</summary>
                 <div className="dropdown">
@@ -146,7 +149,7 @@ function App() {
         {name === 'home' && (
           <div className="welcome">
             <h1>Welcome to AeroLagoon!</h1>
-            <p>A community for Frutiger Aero, retro tech and the old web.</p>
+            <p>{data?.site.tagline}</p>
             <Stats />
             {!me && (
               <a className="gel lime" href="#register">
@@ -173,7 +176,7 @@ function App() {
               <Community />
             ) : name === 'login' || name === 'register' ? (
               <Auth register={name === 'register'} />
-            ) : name === 'members' || name === 'member' ? (
+            ) : name==='admin'? <React.Suspense fallback="Opening dashboard…"><Admin/></React.Suspense> : name === 'members' || name === 'member' ? (
               <Members />
             ) : [
                 'search',
