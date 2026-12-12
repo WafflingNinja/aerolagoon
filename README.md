@@ -12,14 +12,16 @@ AeroLagoon is a community forum for people who still keep a folder of glossy ico
 
 The public forum starts with four categories and ten boards. The example posts and accounts in the screenshots belong to a separate test project. The latest Vitest run passed six of seven tests. Registration passed earlier, then reached the hosted confirmation email limit. Chromium passed the browser checks; Firefox reported a rejected upstream cookie.
 
-![AeroLagoon in Day mode, with a dolphin jumping over the water above the board directory and live shoutbox](assets/lagoon-Day-1280.png)
+![The public AeroLagoon homepage at launch, with ten empty boards and the first conversation waiting to happen](assets/production-1280.png)
+
+The screenshot above shows the public forum at launch. [See the mobile launch view](assets/production-375.png). The examples below show the separate test community.
 
 <p align="center">
   <a href="assets/lagoon-Sunset-768.png"><img src="assets/lagoon-Sunset-768.png" width="61%" alt="Tablet view in Sunset mode"></a>
   <a href="assets/lagoon-Day-375.png"><img src="assets/lagoon-Day-375.png" width="33%" alt="Mobile view with a compact menu and single-column boards"></a>
 </p>
 
-These screenshots show the running site connected to the **test project**. The eight demo accounts and their conversations are fictional. The numbers in the screenshots came from database queries. [Desktop at sunset](assets/lagoon-Sunset-1280.png) · [Day on tablet](assets/lagoon-Day-768.png) · [Sunset on mobile](assets/lagoon-Sunset-375.png)
+The eight demo accounts and their conversations are fictional. The numbers in the screenshots came from database queries. [Desktop by day](assets/lagoon-Day-1280.png) · [Desktop at sunset](assets/lagoon-Sunset-1280.png) · [Day on tablet](assets/lagoon-Day-768.png) · [Sunset on mobile](assets/lagoon-Sunset-375.png)
 
 ## Inside the lagoon
 

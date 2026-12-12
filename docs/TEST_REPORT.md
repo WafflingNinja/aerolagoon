@@ -4,6 +4,10 @@
 
 ## Live release checks
 
+[GitHub Actions published the site successfully](https://github.com/WafflingNinja/aerolagoon/actions/runs/49034791797) from commit `0008080a95e06b9f644ddee77ab12654020d60f9`. The [public HTTPS URL](https://wafflingninja.github.io/aerolagoon/) and its JavaScript entry both returned HTTP 200. The published CSP and client configuration matched the live project. The entry contained none of the local test credentials or demo identities checked.
+
+Two independent signed-out Chromium sessions at [1280px](../assets/production-1280.png) and [375px](../assets/production-375.png) loaded all ten boards and reported zero members, threads, posts and online users. Both opened an empty board and navigated to registration and login. No overflow, console errors, console warnings, HTTP errors or uncaught exceptions were detected on those paths. All observed Supabase requests went to the live project. No signup was submitted and no member content was created on live.
+
 The live project was empty before migration. The CLI applied six migrations and zero seed scripts. Catalog checks found RLS on 20 of 20 public tables and four Realtime tables. Public reads returned four categories, ten boards, zero profiles, zero threads, zero posts, zero reactions and zero shouts. Auth had no accounts. The active `username-login` function answered preflight and rejected a malformed request. Email confirmation remains enabled. The Auth site URL and redirect allowlist match the Pages address, and the password policy requires ten characters, uppercase and lowercase letters and a digit. A live build passed the credential and project-target checks; the same check rejected a test build supplied with live expectations.
 
 ## Results

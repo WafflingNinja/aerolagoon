@@ -8,6 +8,6 @@ Do the stages in order. Each one ends with working, committed software. If time 
 - [x] 4. Community: `stages/04-community.md`
 - [x] 5. Moderation and admin: `stages/05-moderation.md`
 - [ ] 6. Visual polish and accessibility: `stages/06-polish.md` — Firefox console check remains open.
-- [ ] 7. Test, deploy, README: `stages/07-ship.md` — the live two-member smoke test needs confirmed accounts.
+- [ ] 7. Test, deploy, README: `stages/07-ship.md` — [published](https://wafflingninja.github.io/aerolagoon/) and verified as a guest. The live two-member smoke test needs confirmed accounts.
 
 The design system starts in stage 1, not stage 6.
