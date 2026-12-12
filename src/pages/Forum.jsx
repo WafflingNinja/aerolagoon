@@ -1,40 +1,346 @@
-import React,{useEffect,useState} from 'react'
-import {discussions,thread,rpc} from '../api/forum'
-import {Panel,Empty,Pages,Person,useApp,useData,Feedback,when,Action} from '../components/ui'
-import {Editor,Body} from '../components/Editor'
-import {Art} from '../assets/svg/Art'
-import {Pin,Lock} from 'lucide-react'
-function Tag({t,action,children}){return <Action className="gel white" run={()=>rpc('tag_thread',{tid:t.id,action})}>{children}</Action>}
-export function Board(){
- const {me,route:{id,name,page},categories}=useApp(),board=categories.flatMap(c=>c.boards).find(b=>b.id===Number(id)),state=useData(()=>discussions(name,id,page)),[newTopic,set]=useState(false)
- const title={saved:'Bookmarks',following:'Following',unread:'Unread discussions',latest:'Latest discussions'}[name]||board?.name
- if(!title)return <Empty>Board not found.</Empty>
- return <Panel title={title} icon={board?.icon}><div className="row"><a href="#forums">‹ Forums</a>{board&&<><span className="spacer"/>{!me?<a href="#login">Log in to post</a>:board.staff_only&&me.role==='member'?'Staff announcements':<button className="gel lime" onClick={()=>set(!newTopic)}>{newTopic?'Cancel':'+ New thread'}</button>}</>}</div>
- {newTopic&&<Editor discussion={{}} label="Create thread" submit={async data=>{const tid=await rpc('new_thread',{...data,board:id});location.hash='thread/'+tid}}/>}
- {!state.data?<Feedback state={state}/>:!state.data.length?<Empty>No discussions here yet. <a href="#forums">Explore the boards</a></Empty>:state.data.slice(0,15).map(t=><div className="board" key={t.id}><div className="subject">{t.pinned&&<Pin size={15}/>}{t.locked&&<Lock size={15}/>}{t.unread&&<strong className="badge">New</strong>} <a href={'#thread/'+t.id}>{t.title}</a><small>{t.username||'Deleted member'} · {when(t.last_post_at)} · {t.board}</small><p>{t.description}</p></div><small>{t.replies} replies<br/>{t.views} views</small>{t.unread&&<Tag t={t} action="read">Mark read</Tag>}</div>)}<Pages base={`${name}/${id||'all'}`} page={page} more={state.data?.length>15}/></Panel>
+import React, { useEffect, useState } from 'react'
+import { discussions, thread, rpc } from '../api/forum'
+import {
+  Panel,
+  Empty,
+  Pages,
+  Person,
+  useApp,
+  useData,
+  Feedback,
+  when,
+  Action,
+} from '../components/ui'
+import { Editor, Body } from '../components/Editor'
+import { Art } from '../assets/svg/Art'
+import { Pin, Lock } from 'lucide-react'
+function Tag({ t, action, children }) {
+  return (
+    <Action
+      className="gel white"
+      run={() => rpc('tag_thread', { tid: t.id, action })}
+    >
+      {children}
+    </Action>
+  )
 }
-function Post({p,t,quote}){
- const {me}=useApp(),[editing,set]=useState(false)
- return <article id={'entry'+p.id}><div className="row"><Person user={p.member}/>{p.member&&<span className="badge">{p.member.rank}</span>}<span className="spacer"/><a href={'#post/'+p.id}><small>{when(p.created_at)}{p.edited_at?' · edited':''}</small></a></div>
- {p.quoted&&<blockquote><b>{p.quoted.author||'Deleted member'}</b><p>{p.quoted.body}</p></blockquote>}
- {editing?<Editor initial={p.body} discussion={p.op?t:null} label="Save changes" submit={async data=>{await rpc('change_post',{...data,pid:p.id});set(false)}}/>:<Body text={p.body}/>}
- {p.member?.signature&&<small className="signature">{p.member.signature}</small>}
- <div className="row tools">{['bubble','star','heart','clover'].map(kind=>me?<Action key={kind} aria-label={kind} aria-pressed={p.mine===kind} run={()=>rpc('react',{pid:p.id,choice:p.mine===kind?null:kind})}><Art name={kind} size={22}/> {p.counts?.[kind]||0}</Action>:p.counts?.[kind]?<span key={kind}><Art name={kind} size={22}/>{p.counts[kind]}</span>:null)}<span className="spacer"/>
- {me&&!t.locked&&<><button onClick={()=>quote(p)}>Quote</button>{me.id===p.author&&<><button onClick={()=>set(!editing)}>{editing?'Cancel':'Edit'}</button><Action run={async()=>{if(confirm(`Delete this ${p.op?'whole thread':'post'}?`)){await rpc('change_post',{pid:p.id});if(p.op)location.hash='board/'+t.board_id}}}>Delete</Action></>}</>}</div></article>
+export function Board() {
+  const {
+      me,
+      route: { id, name, page },
+      categories,
+    } = useApp(),
+    board = categories
+      .flatMap((c) => c.boards)
+      .find((b) => b.id === Number(id)),
+    state = useData(() => discussions(name, id, page)),
+    [newTopic, set] = useState(false)
+  const title =
+    {
+      saved: 'Bookmarks',
+      following: 'Following',
+      unread: 'Unread discussions',
+      latest: 'Latest discussions',
+    }[name] || board?.name
+  if (!title) return <Empty>Board not found.</Empty>
+  return (
+    <Panel title={title} icon={board?.icon}>
+      <div className="row">
+        <a href="#forums">‹ Forums</a>
+        {board && (
+          <>
+            <span className="spacer" />
+            {!me ? (
+              <a href="#login">Log in to post</a>
+            ) : board.staff_only && me.role === 'member' ? (
+              'Staff announcements'
+            ) : (
+              <button className="gel lime" onClick={() => set(!newTopic)}>
+                {newTopic ? 'Cancel' : '+ New thread'}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {newTopic && (
+        <Editor
+          discussion={{}}
+          label="Create thread"
+          submit={async (data) => {
+            const tid = await rpc('new_thread', { ...data, board: id })
+            location.hash = 'thread/' + tid
+          }}
+        />
+      )}
+      {!state.data ? (
+        <Feedback state={state} />
+      ) : !state.data.length ? (
+        <Empty>
+          No discussions here yet. <a href="#forums">Explore the boards</a>
+        </Empty>
+      ) : (
+        state.data.slice(0, 15).map((t) => (
+          <div className="board" key={t.id}>
+            <div className="subject">
+              {t.pinned && <Pin size={15} />}
+              {t.locked && <Lock size={15} />}
+              {t.unread && <strong className="badge">New</strong>}{' '}
+              <a href={'#thread/' + t.id}>{t.title}</a>
+              <small>
+                {t.username || 'Deleted member'} · {when(t.last_post_at)} ·{' '}
+                {t.board}
+              </small>
+              <p>{t.description}</p>
+            </div>
+            <small>
+              {t.replies} replies
+              <br />
+              {t.views} views
+            </small>
+            {t.unread && (
+              <Tag t={t} action="read">
+                Mark read
+              </Tag>
+            )}
+          </div>
+        ))
+      )}
+      <Pages
+        base={`${name}/${id || 'all'}`}
+        page={page}
+        more={state.data?.length > 15}
+      />
+    </Panel>
+  )
 }
-export function Thread(){
- const {me,route:{name,id}}=useApp(),route=useApp().route,[quote,set]=useState(null),state=useData(()=>thread(id,route.page,name==='post',me),[me?.id])
- useEffect(()=>{if(state.data&&name==='post')document.getElementById('entry'+id)?.scrollIntoView()},[!!state.data])
- if(!state.data)return state.loading||state.error?<Feedback state={state}/>:<Empty>This discussion is unavailable. <a href="#forums">Back to forums</a></Empty>
- const {discussion:t,posts,page}=state.data
- return <Panel title={t.title}><div className="row"><a href={'#board/'+t.board_id}>‹ {t.board}</a><small>{t.views} views · {t.replies} replies</small><span className="spacer"/>{me&&<><Tag t={t} action={t.saved?'unsave':'save'}>{t.saved?'Remove bookmark':'Bookmark'}</Tag><Tag t={t} action={t.following?'unfollow':'follow'}>{t.following?'Unfollow':'Follow'}</Tag></>}</div><p>{t.description}</p>
- {posts.slice(0,10).map(p=><Post key={p.id} p={p} t={t} quote={p=>{set(p);document.querySelector('#reply textarea')?.focus()}}/>)}<Pages page={page} more={posts.length>10} base={'thread/'+t.id}/>
- {t.locked?'This discussion is locked.':me?<div id="reply"><h3>Reply</h3>{quote&&<button onClick={()=>set(null)}>Remove quote</button>}<Editor quote={quote} label="Post reply" submit={async data=>{const pid=await rpc('reply',{...data,tid:t.id,quoted:quote?.id});set(null);location.hash='post/'+pid}}/></div>:<a href="#login">Log in to reply</a>}</Panel>
+function Post({ p, t, quote }) {
+  const { me } = useApp(),
+    [editing, set] = useState(false)
+  return (
+    <article id={'entry' + p.id}>
+      <div className="row">
+        <Person user={p.member} />
+        {p.member && <span className="badge">{p.member.rank}</span>}
+        <span className="spacer" />
+        <a href={'#post/' + p.id}>
+          <small>
+            {when(p.created_at)}
+            {p.edited_at ? ' · edited' : ''}
+          </small>
+        </a>
+      </div>
+      {p.quoted && (
+        <blockquote>
+          <b>{p.quoted.author || 'Deleted member'}</b>
+          <p>{p.quoted.body}</p>
+        </blockquote>
+      )}
+      {editing ? (
+        <Editor
+          initial={p.body}
+          discussion={p.op ? t : null}
+          label="Save changes"
+          submit={async (data) => {
+            await rpc('change_post', { ...data, pid: p.id })
+            set(false)
+          }}
+        />
+      ) : (
+        <Body text={p.body} />
+      )}
+      {p.member?.signature && (
+        <small className="signature">{p.member.signature}</small>
+      )}
+      <div className="row tools">
+        {['bubble', 'star', 'heart', 'clover'].map((kind) =>
+          me ? (
+            <Action
+              key={kind}
+              aria-label={kind}
+              aria-pressed={p.mine === kind}
+              run={() =>
+                rpc('react', {
+                  pid: p.id,
+                  choice: p.mine === kind ? null : kind,
+                })
+              }
+            >
+              <Art name={kind} size={22} /> {p.counts?.[kind] || 0}
+            </Action>
+          ) : p.counts?.[kind] ? (
+            <span key={kind}>
+              <Art name={kind} size={22} />
+              {p.counts[kind]}
+            </span>
+          ) : null,
+        )}
+        <span className="spacer" />
+        {me && !t.locked && (
+          <>
+            <button onClick={() => quote(p)}>Quote</button>
+            {me.id === p.author && (
+              <>
+                <button onClick={() => set(!editing)}>
+                  {editing ? 'Cancel' : 'Edit'}
+                </button>
+                <Action
+                  run={async () => {
+                    if (
+                      confirm(`Delete this ${p.op ? 'whole thread' : 'post'}?`)
+                    ) {
+                      await rpc('change_post', { pid: p.id })
+                      if (p.op) location.hash = 'board/' + t.board_id
+                    }
+                  }}
+                >
+                  Delete
+                </Action>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </article>
+  )
 }
-function Highlight({text,term}){return String(text).split(new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'ig')).map((s,i)=>i%2?<mark key={i}>{s}</mark>:s)}
-export function Search(){
- const {route:{id,page}}=useApp(),params=new URLSearchParams(id),term=params.get('q')||'',ordering=params.get('order')||'relevance'
- const state=useData(()=>term?rpc('search_forum',{term,ordering,pg:page}):Promise.resolve([]))
- return <Panel title="Search the lagoon" icon="globe"><form onSubmit={e=>{e.preventDefault();location.hash='search/'+new URLSearchParams(new FormData(e.currentTarget))}}><label>Titles, posts and usernames<input name="q" maxLength={100} defaultValue={term} required/></label><label>Sort by<select name="order" defaultValue={ordering}>{['relevance','latest','replies','views'].map(o=><option key={o}>{o}</option>)}</select></label><button className="gel">Search</button></form>
- {term&&(!state.data?<Feedback state={state}/>:!state.data.length?<Empty>No matches. Try a different word.</Empty>:state.data.slice(0,15).map(h=><article key={h.target}><a href={'#'+h.target}><Highlight text={h.label} term={term}/></a><p><Highlight text={h.snippet} term={term}/></p></article>))}<Pages page={page} base={'search/'+id} more={state.data?.length>15}/></Panel>
+export function Thread() {
+  const {
+      me,
+      route: { name, id },
+    } = useApp(),
+    route = useApp().route,
+    [quote, set] = useState(null),
+    events=useApp().events,
+    state = useData(() => thread(id, route.page, name === 'post', me), [me?.id,events.reactions])
+  useEffect(() => {
+    if (state.data && name === 'post')
+      document.getElementById('entry' + id)?.scrollIntoView()
+  }, [!!state.data])
+  if (!state.data)
+    return state.loading || state.error ? (
+      <Feedback state={state} />
+    ) : (
+      <Empty>
+        This discussion is unavailable. <a href="#forums">Back to forums</a>
+      </Empty>
+    )
+  const { discussion: t, posts, page } = state.data
+  return (
+    <Panel title={t.title}>
+      <div className="row">
+        <a href={'#board/' + t.board_id}>‹ {t.board}</a>
+        <small>
+          {t.views} views · {t.replies} replies
+        </small>
+        <span className="spacer" />
+        {me && (
+          <>
+            <Tag t={t} action={t.saved ? 'unsave' : 'save'}>
+              {t.saved ? 'Remove bookmark' : 'Bookmark'}
+            </Tag>
+            <Tag t={t} action={t.following ? 'unfollow' : 'follow'}>
+              {t.following ? 'Unfollow' : 'Follow'}
+            </Tag>
+          </>
+        )}
+      </div>
+      <p>{t.description}</p>
+      {posts.slice(0, 10).map((p) => (
+        <Post
+          key={p.id}
+          p={p}
+          t={t}
+          quote={(p) => {
+            set(p)
+            document.querySelector('#reply textarea')?.focus()
+          }}
+        />
+      ))}
+      <Pages page={page} more={posts.length > 10} base={'thread/' + t.id} />
+      {t.locked ? (
+        'This discussion is locked.'
+      ) : me ? (
+        <div id="reply">
+          <h3>Reply</h3>
+          {quote && <button onClick={() => set(null)}>Remove quote</button>}
+          <Editor
+            quote={quote}
+            label="Post reply"
+            submit={async (data) => {
+              const pid = await rpc('reply', {
+                ...data,
+                tid: t.id,
+                quoted: quote?.id,
+              })
+              set(null)
+              location.hash = 'post/' + pid
+            }}
+          />
+        </div>
+      ) : (
+        <a href="#login">Log in to reply</a>
+      )}
+    </Panel>
+  )
+}
+function Highlight({ text, term }) {
+  return String(text)
+    .split(new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'))
+    .map((s, i) => (i % 2 ? <mark key={i}>{s}</mark> : s))
+}
+export function Search() {
+  const {
+      route: { id, page },
+    } = useApp(),
+    params = new URLSearchParams(id),
+    term = params.get('q') || '',
+    ordering = params.get('order') || 'relevance'
+  const state = useData(() =>
+    term
+      ? rpc('search_forum', { term, ordering, pg: page })
+      : Promise.resolve([]),
+  )
+  return (
+    <Panel title="Search the lagoon" icon="globe">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          location.hash =
+            'search/' + new URLSearchParams(new FormData(e.currentTarget))
+        }}
+      >
+        <label>
+          Titles, posts and usernames
+          <input name="q" maxLength={100} defaultValue={term} required />
+        </label>
+        <label>
+          Sort by
+          <select name="order" defaultValue={ordering}>
+            {['relevance', 'latest', 'replies', 'views'].map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+        <button className="gel">Search</button>
+      </form>
+      {term &&
+        (!state.data ? (
+          <Feedback state={state} />
+        ) : !state.data.length ? (
+          <Empty>No matches. Try a different word.</Empty>
+        ) : (
+          state.data.slice(0, 15).map((h) => (
+            <article key={h.target}>
+              <a href={'#' + h.target}>
+                <Highlight text={h.label} term={term} />
+              </a>
+              <p>
+                <Highlight text={h.snippet} term={term} />
+              </p>
+            </article>
+          ))
+        ))}
+      <Pages page={page} base={'search/' + id} more={state.data?.length > 15} />
+    </Panel>
+  )
 }

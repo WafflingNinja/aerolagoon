@@ -156,6 +156,7 @@ export function Members() {
       {single ? (
         <>
           <Person user={u} large />
+          {me&&u.id!==me.id&&<a href={'#compose/'+u.username} className="gel">Send message</a>}
           <p>
             {u.role} · {u.status} · Joined{' '}
             {new Date(u.created_at).toLocaleDateString()}

@@ -12,5 +12,5 @@ export async function member(role='member'){
  if(role!=='member')await ok(admin.from('profiles').update({role}).eq('id',user.id))
  const db=client();await ok(db.auth.signInWithPassword({email,password:pass}));return {db,id:user.id,username,email,pass}
 }
-afterAll(async()=>{if(ids.length)await ok(admin.from('threads').delete().in('author',ids));for(const id of ids)await ok(admin.auth.admin.deleteUser(id))},60000)
+afterAll(async()=>{if(!ids.length)return;await ok(admin.from('threads').delete().in('author',ids));await ok(admin.from('shouts').delete().in('author',ids));const rooms=await ok(admin.from('conversation_members').select('conversation_id').in('user_id',ids));if(rooms.length)await ok(admin.from('conversations').delete().in('id',rooms.map(r=>r.conversation_id)));for(const id of ids)await ok(admin.auth.admin.deleteUser(id))},60000)
 export const create=(db,content='Hello lagoon')=>ok(db.rpc('new_thread',{board:1,subject:unique(),summary:'A discussion',content}))

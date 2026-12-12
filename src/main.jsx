@@ -10,7 +10,22 @@ import { watchAuth, account, logout, prefs } from './api/auth'
 import { Person } from './components/ui'
 import './styles/base.css'
 import './styles/forum.css'
-const Forum=React.lazy(()=>import('./pages/Forum').then(m=>({default:({name})=>name==='search'?<m.Search/>:name==='thread'||name==='post'?<m.Thread/>:<m.Board/>})))
+import { widgets, connect } from './api/community'
+import { BellMenu, Community } from './pages/Community'
+import { Left, Right, Stats } from './components/Widgets'
+import './styles/community.css'
+const Forum = React.lazy(() =>
+  import('./pages/Forum').then((m) => ({
+    default: ({ name }) =>
+      name === 'search' ? (
+        <m.Search />
+      ) : name === 'thread' || name === 'post' ? (
+        <m.Thread />
+      ) : (
+        <m.Board />
+      ),
+  })),
+)
 function App() {
   const route = useRoute(),
     [categories, set] = useState(),
@@ -43,6 +58,25 @@ function App() {
     return () => clearInterval(timer)
   }, [uid])
   const { name } = route
+  const [data, populate] = useState(),
+    [events, update] = useState({})
+  useEffect(
+    () =>
+      connect(uid, (table, type, row) => {
+        if (table === 'all') bump((v) => v + 1)
+        else update((prev) => ({ ...prev, [table]: (prev[table] || 0) + 1 }))
+      }),
+    [uid],
+  )
+  useEffect(() => {
+    let active = true
+    widgets()
+      .then((w) => active && populate(w))
+      .catch(fail)
+    return () => {
+      active = false
+    }
+  }, [revision, uid])
   return (
     <AppContext.Provider
       value={{
@@ -50,12 +84,21 @@ function App() {
         me,
         route,
         revision,
+        widgets: data,
+        events,
         refresh: () => bump((x) => x + 1),
       }}
     >
       <Paint />
       <div className="sky" />
-      <header>
+      <header
+        onClick={(e) => {
+          if (e.target.closest('a'))
+            document
+              .querySelectorAll('header details')
+              .forEach((d) => (d.open = false))
+        }}
+      >
         <nav>
           <a className="logo" href="#home">
             <Art name="globe" size={50} />
@@ -67,7 +110,17 @@ function App() {
           <span className="spacer" />
           {me ? (
             <>
-              <details><summary>My lagoon</summary><div className="dropdown"><Person user={me}/><a href="#saved">Bookmarks</a><a href="#following">Following</a><a href="#unread">Unread discussions</a></div></details>
+              <a href="#messages">Messages</a>
+              <BellMenu />
+              <details>
+                <summary>My lagoon</summary>
+                <div className="dropdown">
+                  <Person user={me} />
+                  <a href="#saved">Bookmarks</a>
+                  <a href="#following">Following</a>
+                  <a href="#unread">Unread discussions</a>
+                </div>
+              </details>
               <button
                 className="gel"
                 onClick={() =>
@@ -94,20 +147,52 @@ function App() {
           <div className="welcome">
             <h1>Welcome to AeroLagoon!</h1>
             <p>A community for Frutiger Aero, retro tech and the old web.</p>
+            <Stats />
+            {!me && (
+              <a className="gel lime" href="#register">
+                Join the lagoon
+              </a>
+            )}
           </div>
         )}
-        <div key={route.hash + uid}>
-          {!categories || error ? (
-            <Feedback state={{ error }} />
-          ) : name === 'login' || name === 'register' ? (
-            <Auth register={name === 'register'} />
-          ) : name === 'members' || name === 'member' ? (
-            <Members />
-          ) : ['search','board','thread','post','saved','following','latest','unread'].includes(name) ? (
-            <React.Suspense fallback={<p>Opening discussion…</p>}><Forum name={name}/></React.Suspense>
-          ) : (
-            <Home />
-          )}
+        <div className="layout">
+          <Left />
+          <div className="center" key={route.hash + uid}>
+            {!categories || error ? (
+              <Feedback state={{ error }} />
+            ) : [
+                'messages',
+                'compose',
+                'notifications',
+                'saved',
+                'following',
+                'unread',
+              ].includes(name) && !me ? (
+              <Auth />
+            ) : ['messages', 'compose', 'notifications'].includes(name) ? (
+              <Community />
+            ) : name === 'login' || name === 'register' ? (
+              <Auth register={name === 'register'} />
+            ) : name === 'members' || name === 'member' ? (
+              <Members />
+            ) : [
+                'search',
+                'board',
+                'thread',
+                'post',
+                'saved',
+                'following',
+                'latest',
+                'unread',
+              ].includes(name) ? (
+              <React.Suspense fallback={<p>Opening discussion…</p>}>
+                <Forum name={name} />
+              </React.Suspense>
+            ) : (
+              <Home />
+            )}
+          </div>
+          <Right />
         </div>
       </main>
     </AppContext.Provider>
