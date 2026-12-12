@@ -1,1 +1,5 @@
 project_id = "aerolagoon-test"
+
+[functions.username-login]
+# Login precedes authentication. The handler verifies the password with Auth.
+verify_jwt = false

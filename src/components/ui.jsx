@@ -15,3 +15,9 @@ export function Panel({title,icon='chat',children,dismiss=false,extra,className=
 export function Empty({children}){return <div className="empty"><Art name="sad" size={54}/><div>{children}</div></div>}
 export function Feedback({state}){return state.error?<Empty>Could not load this section. <button onClick={()=>location.reload()}>Retry</button></Empty>:<p role="status">Loading…</p>}
 export function Button({children,color='',...props}){return <button className={'gel '+color} {...props}>{children}</button>}
+export function Person({user,large=false}){return user?<a className="person" href={'#member/'+user.id}><span className="portrait"><Art name={user.avatar} size={large?68:28}/><i aria-label={user.status} title={user.status} className={'dot '+user.status}/></span>{user.username}{user.demo&&<small>Demo</small>}</a>:<span>Deleted member</span>}
+export function Pages({page,more,base}){return <div className="row pages">{page>1&&<a href={`#${base}/${page-1}`}>‹ Previous</a>}{(more||page>1)&&`Page ${page}`}{more&&<a href={`#${base}/${page+1}`}>Next ›</a>}</div>}
+export function Form({submit,children,label='Save',after,className=''}){
+ const {refresh}=useApp(),[busy,set]=useState(false),[error,show]=useState('')
+ return <form className={className} onSubmit={async e=>{e.preventDefault();if(busy)return;const form=e.currentTarget;set(true);show('');try{const msg=await submit(Object.fromEntries(new FormData(form)),form);if(msg)show(msg);else {after?.(form);refresh()}}catch(err){show(err instanceof Error&&!err.code?err.message:err.code==='P0001'?err.message:'Unable to save. Check your permissions and input.')}finally{set(false)}}}>{children}{error&&<p role="alert">{error}</p>}<Button disabled={busy} color="lime">{busy?'Working…':label}</Button></form>
+}
