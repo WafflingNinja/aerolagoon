@@ -1,5 +1,7 @@
 # Decisions
 
+Thread views count distinct signed-in readers, not refreshes or anonymous requests. The editor uses `~~text~~` for underline and stores quotes as references so deleted posts are not reproduced. User-facing writes use explicit RPCs with checked identity; direct writes are denied to browser roles. The read-only presence and activity views project public fields and exclude deleted content.
+
 Setup is done. With the owner's approval, I backed up the global OpenCode configuration, added Playwright MCP, installed its Firefox browser and copied the four licensed skills (frontend-design, frontend-a11y, security-review and article-writing). OpenCode discovered all four and connected to Playwright. Firefox opened a blank page. No restart was required.
 
 Use Vite with React, plain JavaScript and hash routes. Keep the forum directory central: a panoramic lagoon above the boards, navigation to the left and community activity to the right. Use Segoe UI and the specified fallbacks, navy text on aqua glass and pale text on indigo at sunset. On narrow screens prioritize the discussion over sidebars.

@@ -3,6 +3,8 @@ import {Minus,Square,X,Copy} from 'lucide-react'
 import {Art} from '../assets/svg/Art'
 export const AppContext=createContext(null)
 export const useApp=()=>useContext(AppContext)
+export const when=value=>new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+export function Action({run,children,...props}){const {refresh}=useApp(),[busy,set]=useState(false),[error,show]=useState('');return <><button type="button" {...props} disabled={busy} onClick={async()=>{set(true);show('');try{await run();refresh()}catch(e){show(e.code==='P0001'?e.message:'Action failed. Check your access and try again.')}finally{set(false)}}}>{children}</button>{error&&<span role="alert">{error}</span>}</>}
 export function useData(load,deps=[]){
  const {revision}=useApp();const [state,set]=useState({loading:true})
  useEffect(()=>{let active=true;load().then(data=>active&&set({data})).catch(error=>active&&set({error}));return()=>{active=false}},[...deps,revision]);return state

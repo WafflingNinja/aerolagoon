@@ -4,7 +4,7 @@ Do the stages in order. Each one ends with working, committed software. If time 
 
 - [x] 1. Foundation: `stages/01-foundation.md`
 - [x] 2. Authentication and profiles: `stages/02-auth.md`
-- [ ] 3. Forum engine: `stages/03-forum.md`
+- [x] 3. Forum engine: `stages/03-forum.md`
 - [ ] 4. Community: `stages/04-community.md`
 - [ ] 5. Moderation and admin: `stages/05-moderation.md`
 - [ ] 6. Visual polish and accessibility: `stages/06-polish.md`
