@@ -176,6 +176,7 @@ function Post({ p, t, quote }) {
                     if (confirm(`Delete this ${p.op ? 'whole thread' : 'post'}?`)) {
                       await rpc('change_post', { pid: p.id })
                       if (p.op) location.hash = 'board/' + t.board_id
+                      else if (location.hash === '#post/' + p.id) location.hash = 'thread/' + t.id
                     }
                   }}
                 >

@@ -134,15 +134,13 @@ for (const [i, [title, body]] of topics.entries()) {
       .select('id'),
   )
   await run(
-    admin
-      .from('reactions')
-      .insert(
-        posts.map((p, j) => ({
-          post_id: p.id,
-          user_id: ids[(i + j + 2) % 8],
-          kind: ['bubble', 'star', 'heart', 'clover'][j],
-        })),
-      ),
+    admin.from('reactions').insert(
+      posts.map((p, j) => ({
+        post_id: p.id,
+        user_id: ids[(i + j + 2) % 8],
+        kind: ['bubble', 'star', 'heart', 'clover'][j],
+      })),
+    ),
   )
 }
 if (!(await run(admin.from('shouts').select('id').in('author', ids).limit(1))).length)
@@ -170,30 +168,26 @@ for (const i of [1, 3]) {
       .insert([0, i].map((n) => ({ conversation_id: id, user_id: ids[n] }))),
   )
   await run(
-    admin
-      .from('messages')
-      .insert(
-        [0, i].map((n, k) => ({
-          conversation_id: id,
-          sender: ids[n],
-          body: k
-            ? 'Yes! I’m bringing a cloud illustration.'
-            : 'Are you joining the wallpaper weekend?',
-          created_at: stamp(15 - k * 5),
-        })),
-      ),
+    admin.from('messages').insert(
+      [0, i].map((n, k) => ({
+        conversation_id: id,
+        sender: ids[n],
+        body: k
+          ? 'Yes! I’m bringing a cloud illustration.'
+          : 'Are you joining the wallpaper weekend?',
+        created_at: stamp(15 - k * 5),
+      })),
+    ),
   )
 }
 if (!(await run(admin.from('reports').select('id').eq('reporter', ids[2]))).length)
   await run(
-    admin
-      .from('reports')
-      .insert({
-        reporter: ids[2],
-        kind: 'member',
-        target: ids[3],
-        reason: 'Demonstration report for moderator training.',
-      }),
+    admin.from('reports').insert({
+      reporter: ids[2],
+      kind: 'member',
+      target: ids[3],
+      reason: 'Demonstration report for moderator training.',
+    }),
   )
 console.log(
   'Test-only demonstration seed complete. Credentials stay in the ignored demo environment file.',

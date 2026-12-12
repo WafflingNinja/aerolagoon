@@ -1,0 +1,67 @@
+# AeroLagoon test report
+
+**12 December 2026 · Local Vite app, hosted `aerolagoon-test` database.** The release is not verified. No production migration, public repository, push, Edge deployment or Pages deployment was performed.
+
+## Results
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `npm run migrate:test` | Passed | The authenticated CLI matched the test project name to the URL in `.env.local`. Six migrations were applied incrementally. Anonymous reads returned four categories and ten boards. All 20 public application tables had RLS enabled in the Postgres catalog. |
+| `npm run seed:test` | Passed | After removing temporary test accounts and their content, readback showed 8 members, 20 threads, 80 posts, 80 reactions, 6 shouts, 2 conversations, 4 messages, 144 notifications and 1 report. Counts describe this run only. |
+| `npm run build` | Passed | Vite produced `dist/` with the `/aerolagoon/` base. A production preview opened in Chromium. The build contained none of the test or demo secret values checked and no `service_role` marker. |
+| `npm test` | **6 of 7 passed** | The final five-file Vitest run failed only on public signup: `over_email_send_rate_limit`. All three authentication tests had passed together during stage 2. The project still requires confirmation. |
+| `npm run browser:test -- --capture` | Passed | Chromium completed 60 layout combinations with zero reported console warnings/errors, page errors or horizontal overflow. Six home screenshots were saved under `assets/`. |
+| `npm run browser:test -- --firefox` | **Failed console assertion** | Firefox completed all 60 combinations without detected layout overflow. It rejected a Cloudflare `__cf_bm` cookie on the hosted Realtime WebSocket response. No application exception was recorded. The assertion was kept intact. |
+| `node scripts/journey.mjs` | Passed | Two isolated Chromium sessions used separate temporary member accounts and the real database. The journey ran through login, profile and presence changes, thread creation, bookmark, follow, live reaction, quoted reply, notification navigation, edit, delete, two-way messages and a cross-session shout. No console errors were reported. |
+| Formatting and dependencies | Passed | Prettier checked project code, scripts, tests, HTML and Edge sources. `npm audit` reported zero known vulnerabilities at test time. |
+
+## Required scenarios
+
+- **Accounts:** Public signup and profile creation passed before confirmation email limits intervened. The hosted admin API rejected duplicate email and case-insensitive username attempts. The other tests used confirmed accounts created through the admin API. Email/password login, incorrect-password rejection, the local username handler, session revocation and a failed refresh after logout passed. A read-only SQL query checked the bcrypt prefix without retrieving hashes into the test output. No anonymous or member role had access to the username-to-email lookup in the tested flows. The confirmation email was not opened.
+- **Forum:** A created a thread. B read the original body, replied, edited and deleted the reply. A removed the thread. The API rejected unauthorized edits and deletes. Separate reads verified persisted reaction counts, idempotent duplicate requests, switching and removing reactions, bookmarks, follows, read state, one view per reader, and full-text search.
+- **Community:** A received notification, message and shout events through a real Realtime subscription. A and B saw the same reaction totals, exchanged messages and could read both shouts and replies. A third account with moderator permissions could not read their messages or inbox. Removing a conversation for one participant kept the other participant's copy. A separate browser journey followed a quote notification to its post.
+- **Permissions:** Anonymous and regular callers could not perform tested admin or moderation operations. A member could not write the role column. Moderators could not promote a user or ban an administrator. Locking prevented replies. The moderator pinned, moved, removed and restored a thread, handled a report and banned/unbanned a member. The administrator promoted and demoted a member and created, edited and removed temporary directory entries. Member reads of reports and the recycle bin returned no rows. Moderator audit entries were present.
+- **Bans and limits:** A banned member was rejected for a thread, reply, message, shout, report, bookmark and profile change. Eight shouts were accepted in a minute and the ninth was rejected. The confirmation email quota was also observed. Other individual rate-limit thresholds were not load-tested.
+- **Injection and request isolation:** Vitest checked escaped raw HTML, script and event-handler text, invalid links, data images and protocol-relative links. The browser editor preview rendered Markdown without a script element. SQL-like input was read back literally. Anonymous and cross-account calls were rejected. The static client sends bearer tokens; there is no cookie-based application session or CSRF token endpoint.
+
+## Browser coverage
+
+The matrix used 1280 × 900, 768 × 900 and 375 × 812 in Day and Sunset. Each browser exercised home, registration, login, board, discussion, report dialog, profile, admin dashboard, private conversation and empty bookmarks. Additional checks covered the directory, search highlighting, settings, notification history, a missing route, mobile navigation, minimize/restore, maximize/restore, widget dismissal/reopening, Escape focus restoration, preview and logout. These were browser viewport emulations. Selected captures were visually inspected; automated overflow assertions do not establish visual perfection or WCAG conformance.
+
+Issues fixed during verification included authenticated Realtime delivery, ambiguous report resolution SQL, a notification join with two profile foreign keys, signed-in navigation wrapping, and returning from a deleted reply to its thread.
+
+## Section 18 acceptance review
+
+| Requirement, in specification order | Finding |
+| --- | --- |
+| Application starts successfully | Passed for local development and static preview. |
+| Database initializes correctly | Passed on the test project. |
+| Database persists across restarts | Data survived new clients and Vite restarts. A managed Postgres restart was not performed. |
+| Users can register | Passed during the stage run; blocked on the later email quota. Confirmation delivery was not verified. |
+| Users can log in and log out | Passed for email and locally served username login. Hosted username login was not deployed. |
+| Profiles can be viewed and edited | Passed through UI and API. |
+| Avatars can be changed | Passed. |
+| Online statuses work | Online, Away, Busy and hidden presence passed. Idle expiry was not timed. |
+| Users can create threads | Passed. |
+| Users can reply | Passed, including a quoted reply. |
+| Users can edit and delete their own posts | Passed. |
+| Moderation permissions work server-side | Passed for the tested member, moderator and administrator operations. |
+| Reactions work and persist | Passed across two accounts and independent reads. |
+| Search returns real database results | Passed for a unique post term and browser search. Not every sort order was exercised. |
+| Notifications work | Passed for tested reply/quote, reaction and message delivery. |
+| Private messaging works | Passed, including participant isolation. |
+| Shoutbox updates across accounts | Passed in API and independent browser sessions. |
+| Reports can be submitted and reviewed | Passed through the API; the browser opened the report dialog and staff queue. |
+| Theme switching works | Passed for both themes and stored member preferences. |
+| Mobile layout works | Passed at 375px on the inspected screens. |
+| All navigation links work | Main routes exercised; no exhaustive traversal of all generated links. |
+| All buttons have real functionality | Core actions exercised; not all destructive and secondary controls were clicked. |
+| Security tests pass | Tested access, sanitization, rate limits and isolation passed. This is not a complete security audit. |
+| No critical console errors | Chromium was clean. Firefox had the provider cookie error described above. |
+| No unfinished features | Not certified. See the open checks and unverified release paths. |
+| README contains complete setup instructions | Written and reviewed against the commands used here. A new operator did not repeat them on a fresh machine. |
+| Demo environment works | Passed with the guarded test seed and local login handler. |
+
+## Not run
+
+No live two-account smoke test, hosted Edge execution, GitHub Actions run, managed database restart, real-device or screen-reader session, comprehensive contrast audit, prolonged disconnect recovery, audible sound inspection or load test was performed. See [open checks](BLOCKED.md) for follow-up.

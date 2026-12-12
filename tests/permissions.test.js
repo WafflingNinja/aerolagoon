@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest'
-import { member, create, ok } from './helpers'
+import { member, create, ok, unique } from './helpers'
 import { client, admin } from '../scripts/test-project.mjs'
 it('enforces roles, moderation, bans, reports, audit and rate limits', async () => {
   const [a, b, m, owner] = await Promise.all([
@@ -24,6 +24,26 @@ it('enforces roles, moderation, bans, reports, audit and rate limits', async () 
   }
   await blocked(mod(m.db, 'ban', owner.id, 'Invalid'))
   await blocked(mod(m.db, 'promote', b.id))
+  const fields = { name: unique(), description: 'Test directory', icon: 'drop' }
+  const manage = (action, item, fields) => owner.db.rpc('manage', { action, item, fields })
+  await ok(manage('create category', null, fields))
+  const category = await ok(a.db.from('categories').select('id').eq('name', fields.name).single())
+  const board = { ...fields, category_id: category.id, staff_only: true }
+  try {
+    await ok(manage('create board', null, board))
+    const { id } = await ok(a.db.from('boards').select('id').eq('name', fields.name).single())
+    await blocked(
+      a.db.rpc('new_thread', { board: id, subject: 'Not allowed', summary: '', content: 'Test' }),
+    )
+    await ok(manage('edit board', id, { ...board, description: 'Edited' }))
+    expect(
+      (await ok(a.db.from('boards').select('description').eq('id', id).single())).description,
+    ).toBe('Edited')
+  } finally {
+    const created = await ok(owner.db.from('boards').select('id').eq('category_id', category.id))
+    for (const b of created) await ok(manage('remove board', b.id))
+    await ok(manage('remove category', category.id))
+  }
   await ok(mod(owner.db, 'promote', b.id))
   await ok(mod(owner.db, 'demote', b.id))
   await ok(mod(m.db, 'lock', tid))

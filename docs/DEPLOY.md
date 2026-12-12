@@ -1,9 +1,7 @@
 # Deploy
 
-1. Ask the owner before creating the public repository `aerolagoon`.
-2. Push migrations to the live Supabase project. Do not run the seed there.
-3. In repository settings add Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-4. Add `.github/workflows/deploy.yml`: checkout, `npm ci`, `npm run build`, upload `dist`, deploy to Pages.
-5. Set Pages source to GitHub Actions.
-6. In Supabase Auth set the site URL and redirect URL to the Pages address.
-7. Open the live URL and repeat the smoke test with two accounts.
+1. Obtain owner approval for the public `aerolagoon` repository, push, backend changes and publication. Review the staged changes, tracked files and `dist/` for credentials. Inspect any `service_role` references and verify they are limited to server code, migration grants and documentation.
+2. Using Supabase CLI 3, verify the intended live reference with `npx supabase projects list`. Set `LIVE_REF` in the release shell only. Preview with `npx supabase db push --remote="$LIVE_REF" --skip-vault --dry-run`. After review, repeat without `--dry-run`. The migrations include the directory; never run the demo seed, test scripts or local login adapter against live data.
+3. Deploy `npx supabase functions deploy username-login --remote="$LIVE_REF" --use-api`. Login runs before a session exists. The function verifies the password via Supabase Auth. Configure Auth's password policy, email delivery, confirmation, rate limits, site URL and allowed redirect URL for the Pages address ending in `/aerolagoon/`.
+4. Create the public repository, push the reviewed main branch and set repository **variables** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the live project URL and publishable key. Set Pages source to GitHub Actions. Run the manual Pages workflow on `main`. It builds the static site only.
+5. Register and confirm the owner's account. Verify the account ID in Auth before assigning the initial administrator role in SQL. No account is automatically promoted. Open the published URL in two independent browser profiles and smoke-test registration, login by username and email, a thread, reply, notification, reaction, shout, private message and logout. Verify the mobile layout and console before marking stage 7 complete.
