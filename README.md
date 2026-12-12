@@ -1,17 +1,16 @@
 <p align="center"><img src="assets/banner.svg" alt="AeroLagoon" width="100%"></p>
 
 <p align="center">
-<img alt="Release status: test project" src="https://img.shields.io/badge/status-test%20project-ff9a56">
+<img alt="Hosting: GitHub Pages" src="https://img.shields.io/badge/hosting-GitHub%20Pages-222">
 <img alt="frontend" src="https://img.shields.io/badge/frontend-Vite-646CFF">
 <img alt="backend" src="https://img.shields.io/badge/backend-Supabase-3ECF8E">
-<img alt="Target: GitHub Pages" src="https://img.shields.io/badge/target-GitHub%20Pages-222">
 </p>
 
 AeroLagoon is a community forum for people who still keep a folder of glossy icons, remember their first screen name, or want to show off a new desktop theme. Open a board, quote a post, and watch a friend's reaction appear without refreshing the page.
 
-**[Open the local test site](http://127.0.0.1:5174/aerolagoon/) · [Test report](docs/TEST_REPORT.md) · [Open checks](docs/BLOCKED.md)**
+**[Visit AeroLagoon](https://wafflingninja.github.io/aerolagoon/) · [Test report](docs/TEST_REPORT.md) · [Open checks](docs/BLOCKED.md)**
 
-The local link works after you start the test server. There is no public deployment yet. The latest Vitest run passed six of seven tests. Registration passed earlier, then reached the hosted confirmation email limit. Chromium passed the browser checks; Firefox reported a rejected upstream cookie.
+The public forum starts with four categories and ten boards. The example posts and accounts in the screenshots belong to a separate test project. The latest Vitest run passed six of seven tests. Registration passed earlier, then reached the hosted confirmation email limit. Chromium passed the browser checks; Firefox reported a rejected upstream cookie.
 
 ![AeroLagoon in Day mode, with a dolphin jumping over the water above the board directory and live shoutbox](assets/lagoon-Day-1280.png)
 

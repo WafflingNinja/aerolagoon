@@ -1,6 +1,10 @@
 # AeroLagoon test report
 
-**12 December 2026 · Local Vite app, hosted `aerolagoon-test` database.** The release is not verified. No production migration, public repository, push, Edge deployment or Pages deployment was performed.
+**12 December 2026 · Local verification against `aerolagoon-test`, followed by the approved release.**
+
+## Live release checks
+
+The live project was empty before migration. The CLI applied six migrations and zero seed scripts. Catalog checks found RLS on 20 of 20 public tables and four Realtime tables. Public reads returned four categories, ten boards, zero profiles, zero threads, zero posts, zero reactions and zero shouts. Auth had no accounts. The active `username-login` function answered preflight and rejected a malformed request. Email confirmation remains enabled. The Auth site URL and redirect allowlist match the Pages address, and the password policy requires ten characters, uppercase and lowercase letters and a digit. A live build passed the credential and project-target checks; the same check rejected a test build supplied with live expectations.
 
 ## Results
 
@@ -64,4 +68,4 @@ Issues fixed during verification included authenticated Realtime delivery, ambig
 
 ## Not run
 
-No live two-account smoke test, hosted Edge execution, GitHub Actions run, managed database restart, real-device or screen-reader session, comprehensive contrast audit, prolonged disconnect recovery, audible sound inspection or load test was performed. See [open checks](BLOCKED.md) for follow-up.
+No live two-account smoke test, successful hosted username sign-in, managed database restart, real-device or screen-reader session, comprehensive contrast audit, prolonged disconnect recovery, audible sound inspection or load test was performed. See [open checks](BLOCKED.md) for follow-up.

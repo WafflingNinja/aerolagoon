@@ -31,12 +31,11 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      - name: Check the bundle for privileged key markers
-        run: |
-          if grep -rEq 'service_role|sb_secret_|SUPABASE_DB_PASSWORD' dist; then
-            echo 'Refusing to upload a bundle with private key markers.'
-            exit 1
-          fi
+      - name: Verify the public bundle and its Supabase target
+        run: node scripts/check-release.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

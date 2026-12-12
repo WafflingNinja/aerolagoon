@@ -1,5 +1,7 @@
 # Decisions
 
+The owner approved creating `WafflingNinja/aerolagoon`, pushing and publishing without demonstration data. The live project name and URL matched an empty project. Only schema and board-directory migrations were applied. Keep test credentials, fixtures and seed execution separate. The public history uses GitHub's private noreply address. The release scanner checks the built site for credentials and unexpected Supabase targets, distinguishing the SDK's literal paired prefix comparison from an actual secret.
+
 `npm run dev:test` serves the username-login handler on loopback only, with an exact same-origin check. It uses the same project-name guard as the migrations. Production builds call the Supabase Edge Function. The demo script stores a random password in a mode-0600 ignored file, rather than publishing a credential. The demo labels identify the seeded users and each seeded thread has a demonstration description.
 
 Use Chromium for repeatable viewport tests alongside Firefox inspection. Firefox reports a rejected `__cf_bm` cookie from the Supabase WebSocket handshake. That cookie belongs to the upstream provider. Keep the real WebSocket connection and report the console finding.
