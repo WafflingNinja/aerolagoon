@@ -1,0 +1,15 @@
+# Security
+
+The browser is hostile. Every rule below is enforced in the database.
+
+- RLS policies for select, insert, update and delete on each table. No policy means no access.
+- Column protection: users cannot write `role`, counts, rank or ban state (revoke column grants).
+- `security definer` functions set `search_path = ''` and check `auth.uid()` and role first.
+- Banned users are blocked by a shared `is_banned()` check in insert and update policies.
+- Locked threads reject new posts in policy, not only in the UI.
+- Private messages: readable only by conversation members. Test with a third account.
+- Rate limits by trigger: posts, threads, shouts, messages, reports.
+- Length limits as CHECK constraints.
+- Markdown: raw HTML off, DOMPurify on output, links and images limited to http(s).
+- CSP meta tag restricting scripts to self and connections to the Supabase project.
+- Before every push, search the diff and build output for `service_role`.
