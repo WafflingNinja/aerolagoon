@@ -11,3 +11,7 @@ Firefox rejects the Cloudflare `__cf_bm` cookie on the hosted Supabase Realtime 
 ## Stage 7: Live member verification
 
 Publication was approved without demo accounts. Two real, confirmed member accounts are needed for the live member smoke test. The owner must register and confirm their account before the first administrator can be assigned. Keep the live project free of test accounts and seed data.
+
+## Community launch: test project run
+
+The house account, bots and activity migrations (`20261213000200` to `20261213000500`) were verified only on a local Postgres with a Supabase stand-in. With test credentials, run `npm run migrate:test`, then `npx vitest run tests/system.test.js tests/bots.test.js`. Then check `select * from cron.job` on the test project and confirm that `cron.job_run_details` shows successful runs. Do not push these migrations to live until that passes.

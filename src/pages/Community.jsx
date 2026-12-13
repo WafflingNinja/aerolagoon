@@ -46,7 +46,7 @@ export function Shoutbox() {
               </div>
             ))
         ) : (
-          <Empty>Start the conversation.</Empty>
+          <Empty>No shouts yet. Say the first hello!</Empty>
         )}
       </div>
       <div className="row">
@@ -72,9 +72,9 @@ export function Shoutbox() {
           />
         </Form>
       ) : (
-        <a className="join" href="#login">
-          Log in to chat
-        </a>
+        <p className="join">
+          <a href="#register">Join</a> or <a href="#login">log in</a> to chat
+        </p>
       )}
     </Panel>
   )

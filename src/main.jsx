@@ -24,6 +24,7 @@ import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
 import './styles/polish.css'
 import './styles/retro.css'
 import { Splash, Trail, Ticker } from './components/Retro'
+import { GuestBar } from './components/Extras'
 const Forum = React.lazy(() =>
   import('./pages/Forum').then((m) => ({
     default: ({ name }) =>
@@ -257,7 +258,7 @@ function App() {
               <>
                 <a href="#login">Log in</a>
                 <a href="#register" className="gel lime">
-                  Register
+                  Join
                 </a>
               </>
             )}
@@ -266,6 +267,7 @@ function App() {
         </nav>
       </header>
       <Ticker />
+      {!me && uid === null && <GuestBar route={name} />}
       <main tabIndex="-1">
         {name === 'home' && (
           <div className="welcome">
@@ -273,11 +275,23 @@ function App() {
             <div className="intro">
               <h1>Welcome to AeroLagoon!</h1>
               <p>{data?.site.tagline}</p>
+              {uid === null && (
+                <p className="guest-note">
+                  A small, new forum run by real people. Read everything as a guest, or join for
+                  free to post, react and chat.
+                </p>
+              )}
               <Stats />
-              {!me && (
+              {uid === null ? (
                 <a className="gel lime" href="#register">
-                  Join the lagoon
+                  Join AeroLagoon
                 </a>
+              ) : (
+                me && (
+                  <p>
+                    Welcome back, {me.username}. <a href="#unread">See what is new</a>
+                  </p>
+                )
               )}
             </div>
           </div>

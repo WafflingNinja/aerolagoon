@@ -156,3 +156,42 @@ export class Boundary extends React.Component {
     return this.state.failed ? <Problem code="500" /> : this.props.children
   }
 }
+// A slim note for guests who arrive on an inner page, for example from a shared thread link.
+const QUIET = [
+  'home',
+  'login',
+  'register',
+  'forgot',
+  'reset',
+  'privacy',
+  'terms',
+  'rules',
+  'cookies',
+  'copyright',
+]
+export function GuestBar({ route }) {
+  const [hidden, hide] = useState(() => sessionStorage.getItem('guest-bar') === 'hidden')
+  if (hidden || QUIET.includes(route)) return null
+  return (
+    <aside className="guest-bar" aria-label="Guest welcome">
+      <Art name="dolphin" size={26} />
+      <p>
+        You are reading AeroLagoon as a guest. <a href="#home">See what it is about</a>, or join for
+        free to post and reply.
+      </p>
+      <a className="gel lime" href="#register">
+        Join
+      </a>
+      <button
+        className="gel white"
+        aria-label="Hide guest welcome"
+        onClick={() => {
+          sessionStorage.setItem('guest-bar', 'hidden')
+          hide(true)
+        }}
+      >
+        ×
+      </button>
+    </aside>
+  )
+}

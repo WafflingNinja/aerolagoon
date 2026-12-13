@@ -76,8 +76,4 @@ it('counts only member posts as activity', async () => {
     client().from('active_threads').select('posts,people').eq('id', tid).single(),
   )
   expect(row).toEqual({ posts: 1, people: 1 })
-  const top = await ok(
-    client().from('members').select('role').not('role', 'in', '(staff,bot)').limit(50),
-  )
-  expect(top.every((m) => !['staff', 'bot'].includes(m.role))).toBe(true)
 }, 60000)

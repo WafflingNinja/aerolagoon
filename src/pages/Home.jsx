@@ -50,7 +50,7 @@ export function Home() {
                       </small>
                     </>
                   ) : (
-                    'No posts yet'
+                    <a href={'#board/' + b.id}>No threads yet. Start the first one</a>
                   )}
                 </div>
               </div>

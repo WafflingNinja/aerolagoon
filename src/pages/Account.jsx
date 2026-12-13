@@ -214,8 +214,12 @@ function Activity({ user }) {
   return (
     <>
       <p>
-        <span className="badge">{user.rank}</span> · {user.posts} posts · {user.threads} threads ·{' '}
-        {user.reputation} reputation
+        {!systemAccount(user.role) && (
+          <>
+            <span className="badge">{user.rank}</span> ·{' '}
+          </>
+        )}
+        {user.posts} posts · {user.threads} threads · {user.reputation} reputation
       </p>
       <h3>Recent activity</h3>
       {state.data?.map((p) => (

@@ -751,3 +751,37 @@ footer .legal {
   color: var(--ink);
   opacity: 0.75;
 }
+.guest-note {
+  font-weight: 600;
+}
+.guest-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(1180px, 96%);
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+.guest-bar p {
+  flex: 1;
+  margin: 0;
+}
+.guest-bar .gel {
+  padding: 5px 14px;
+}
+.empty .gel {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .guest-bar {
+    flex-wrap: wrap;
+  }
+  .guest-bar p {
+    flex-basis: calc(100% - 40px);
+  }
+}

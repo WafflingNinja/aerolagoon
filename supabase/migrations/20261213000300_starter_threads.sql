@@ -24,7 +24,7 @@ $md$Hi, and welcome! This is the AeroLagoon team. Here is a quick tour so you ca
 The forum is split into four areas: Welcome Lagoon, Nostalgia Zone, Tech & Skins and Off-Topic Ocean. Open a board, press **+ New thread**, give it a title and you're live. To answer someone, use the reply box at the bottom of a thread, or press **Quote** on a post to reply to it directly.
 
 **Formatting**
-Posts use Markdown. The toolbar above the editor inserts it for you: `**bold**`, `*italic*` and `~~underline~~`. Links and images need a full `https://` address. Press **Preview** to check a post before sending it. Classic emoticons work too: :) :D ;) :P 8) <3
+Posts use Markdown. The toolbar above the editor inserts it for you: `**bold**`, `*italic*` and `~~underline~~`. Links and images need a full `https://` address. Press **Preview** to check a post before sending it. Classic emoticons turn into little icons too: type `:)` for :) or `<3` for <3, and try `:D`, `;)`, `:P` and `8)`.
 
 **Reactions**
 Under every post you can leave a bubble, star, heart or clover. It's a quick way to say "I liked this" without writing a reply.
