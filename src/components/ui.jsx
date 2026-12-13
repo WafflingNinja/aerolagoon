@@ -151,7 +151,8 @@ export function Pages({ page, more, base }) {
 export function Form({ submit, children, label = 'Save', after, className = '' }) {
   const { refresh } = useApp(),
     [busy, set] = useState(false),
-    [error, show] = useState('')
+    [error, show] = useState(''),
+    [notice, tell] = useState('')
   return (
     <form
       className={className}
@@ -161,9 +162,13 @@ export function Form({ submit, children, label = 'Save', after, className = '' }
         const form = e.currentTarget
         set(true)
         show('')
+        tell('')
         try {
           const msg = await submit(Object.fromEntries(new FormData(form)), form)
-          if (msg) show(msg)
+          if (msg?.notice) {
+            tell(msg.notice)
+            form.reset()
+          } else if (msg) show(msg)
           else {
             after?.(form)
             refresh()
@@ -183,6 +188,11 @@ export function Form({ submit, children, label = 'Save', after, className = '' }
     >
       {children}
       {error && <p role="alert">{error}</p>}
+      {notice && (
+        <p role="status" className="success">
+          {notice}
+        </p>
+      )}
       <Button disabled={busy} color="lime">
         {busy ? 'Working…' : label}
       </Button>

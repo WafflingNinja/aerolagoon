@@ -5,6 +5,7 @@ import { prefs } from '../api/auth'
 import { useApp, Empty, Panel } from './ui'
 import { Stats } from './Widgets'
 import { tone } from '../lib/sound'
+import { LINKS } from '../pages/Legal'
 export function Options() {
   const { me, theme, sound, refresh } = useApp(),
     [error, set] = useState(false)
@@ -107,6 +108,13 @@ export function Footer() {
         <span>{theme}</span>
         <time>{date.toLocaleTimeString()}</time>
       </div>
+      <nav className="legal" aria-label="Legal">
+        {LINKS.map(([id, label]) => (
+          <a key={id} href={'#' + id}>
+            {label}
+          </a>
+        ))}
+      </nav>
       <div className="shoal">
         <Art name="clownfish" size={42} />
         <Art name="fish" size={30} />

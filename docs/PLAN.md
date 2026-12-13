@@ -11,3 +11,7 @@ Do the stages in order. Each one ends with working, committed software. If time 
 - [ ] 7. Test, deploy, README: `stages/07-ship.md` — [published](https://wafflingninja.github.io/aerolagoon/) and verified as a guest. The live two-member smoke test needs confirmed accounts.
 
 The design system starts in stage 1, not stage 6.
+
+## Fixes after release
+
+- Registration and login hardening: precise error messages, email-link handling, forgot and reset password, consent and age checkboxes, session stored in one place. Legal pages added. Verified in the browser against a mocked Supabase; not yet exercised against the live project.

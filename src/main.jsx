@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { directory } from './api/client'
-import { useRoute } from './router'
+import { useRoute, authCallback } from './router'
 import { AppContext, Feedback } from './components/ui'
 import { Paint, Art } from './assets/svg/Art'
 import { Home } from './pages/Home'
-import { Auth, Members } from './pages/Account'
+import { Auth, Forgot, Reset, Members } from './pages/Account'
+import { Legal, PAGES as LEGAL_PAGES } from './pages/Legal'
 import { watchAuth, account, logout, prefs } from './api/auth'
 import { Person } from './components/ui'
 import './styles/base.css'
@@ -43,7 +44,7 @@ function App() {
   }, [revision])
   const [uid, identify] = useState(),
     [me, profile] = useState(null)
-  useEffect(() => watchAuth(identify), [])
+  useEffect(() => watchAuth(identify, () => (location.hash = 'reset')), [])
   useEffect(() => {
     let valid = true
     if (uid)
@@ -64,8 +65,14 @@ function App() {
     const timer = setInterval(beat, 60000)
     return () => clearInterval(timer)
   }, [uid])
-  const { name } = route
-  const [menu, open] = useState(false),
+  const { name } = route,
+    callbackMessage = authCallback?.error
+      ? `That email link did not work: ${authCallback.error.replace(/\.$/, '')}. Request a new one and try again.`
+      : ['signup', 'email_change'].includes(authCallback?.type)
+        ? 'Your email address is confirmed. Welcome to the lagoon!'
+        : ''
+  const [hideCallback, hide] = useState(false),
+    [menu, open] = useState(false),
     [notice, toast] = useState(''),
     [online, network] = useState(navigator.onLine)
   const theme =
@@ -132,6 +139,7 @@ function App() {
       value={{
         categories,
         me,
+        uid,
         route,
         revision,
         widgets: data,
@@ -157,6 +165,14 @@ function App() {
       <div role="status" className={notice ? 'toast' : ''}>
         {notice && <>New activity: {notice}</>}
       </div>
+      {callbackMessage && !hideCallback && (
+        <div className={'callback' + (authCallback.error ? ' bad' : '')} role="alert">
+          {callbackMessage}
+          <button className="gel" onClick={() => hide(true)}>
+            Dismiss
+          </button>
+        </div>
+      )}
       <header
         onClick={(e) => {
           if (e.target.closest('a')) open(false)
@@ -258,11 +274,17 @@ function App() {
               ) : ['messages', 'compose', 'notifications', 'saved', 'following', 'unread'].includes(
                   name,
                 ) && !me ? (
-                <Auth />
+                <Auth gate />
               ) : ['messages', 'compose', 'notifications'].includes(name) ? (
                 <Community />
               ) : name === 'login' || name === 'register' ? (
                 <Auth register={name === 'register'} />
+              ) : name === 'forgot' ? (
+                <Forgot />
+              ) : name === 'reset' ? (
+                <Reset />
+              ) : LEGAL_PAGES.includes(name) ? (
+                <Legal name={name} />
               ) : name === 'admin' ? (
                 <React.Suspense fallback="Opening dashboard…">
                   <Admin />

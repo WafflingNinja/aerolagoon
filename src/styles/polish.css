@@ -697,3 +697,57 @@ nav:has(a[href='#messages']) .navlinks > a > svg {
     width: 38px;
   }
 }
+.success {
+  color: #0d5a21;
+  background: #e5fbe9;
+  border-radius: 6px;
+  padding: 8px;
+}
+.callback {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border-radius: 0;
+  color: #0d5a21;
+  background: #e5fbe9;
+  padding: 8px 12px;
+  position: relative;
+  z-index: 5;
+}
+.callback button {
+  flex: none;
+  white-space: nowrap;
+}
+.callback.bad {
+  color: #941915;
+  background: #fff0e1;
+}
+footer .legal {
+  width: auto;
+  min-height: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+}
+.legal-page h3 {
+  margin-top: 1.4em;
+}
+.legal-page table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+.legal-page th,
+.legal-page td {
+  border: 1px solid var(--edge);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-page .updated {
+  color: var(--ink);
+  opacity: 0.75;
+}
