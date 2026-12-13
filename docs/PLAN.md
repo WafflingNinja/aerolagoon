@@ -21,8 +21,8 @@ The design system starts in stage 1, not stage 6.
 Make the empty forum feel active without inventing anyone. Every account says what it is.
 
 - [x] 1. House account and starter threads: `AeroLagoon` (role `staff`, Staff badge) cannot sign in or receive messages. 13 starter threads across all four categories, including a pinned guide and a pinned introductions thread. Names that look official or end in "bot" are reserved.
-- [ ] 2. Transparent bots
+- [x] 2. Transparent bots: LagoonBot (welcome), BubbleBot (daily question, 64 prompts) and TideBot (weekly digest), run by pg_cron inside the database with a per-bot hourly and daily cap enforced by a trigger. See `docs/BOTS.md`.
 - [ ] 3. Visible activity
 - [ ] 4. First visit
 
-Verified on a local Postgres 16 with a minimal Supabase stand-in, not yet on `aerolagoon-test` (no test credentials in this environment). `tests/system.test.js` covers it once they are available.
+Verified on a local Postgres 16 with a minimal Supabase stand-in, not yet on `aerolagoon-test` (no test credentials in this environment). `tests/system.test.js` and `tests/bots.test.js` cover it once they are available. pg_cron was stubbed locally, so the schedules themselves are untested until the migration reaches the test project.
