@@ -167,8 +167,8 @@ function Privacy() {
       </p>
       <h3>9. Changes</h3>
       <p>
-        We will update this page when our practices change and show the date below. For significant
-        changes we will tell members in the forum.
+        We will update this page when our practices change and show the date at the top. For
+        significant changes we will tell members in the forum.
       </p>
     </>
   )
@@ -262,9 +262,9 @@ function Terms() {
       </p>
       <h3>12. Changes to these terms</h3>
       <p>
-        We may update these terms. The date below shows the latest version. If you keep using the
-        site after a change, you accept the new terms. If you do not, stop using the site and ask us
-        to delete your account.
+        We may update these terms. The date at the top shows the latest version. If you keep using
+        the site after a change, you accept the new terms. If you do not, stop using the site and
+        ask us to delete your account.
       </p>
       <h3>13. Law and disputes</h3>
       <p>
@@ -375,6 +375,14 @@ function Cookies() {
             <td>Local storage</td>
             <td>Remember your theme and sound choice when you are not logged in.</td>
             <td>Until cleared.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>lagoon-splash</code>
+            </td>
+            <td>Session storage</td>
+            <td>Shows the short “Connecting to the lagoon” screen only once per visit.</td>
+            <td>Until you close the browser.</td>
           </tr>
         </tbody>
       </table>

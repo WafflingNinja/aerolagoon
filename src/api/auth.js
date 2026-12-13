@@ -2,6 +2,13 @@ import { db, get } from './client'
 import { passwordProblem, USERNAME } from '../lib/validate'
 import { LEGAL_VERSION, MIN_AGE } from '../legal/operator'
 const home = () => location.origin + location.pathname
+// Set after a successful sign-in in this tab, so the app can greet the member once.
+let welcome = false
+export const takeWelcome = () => {
+  const value = welcome
+  welcome = false
+  return value
+}
 export const watchAuth = (fn, recovery) => {
   const { data } = db.auth.onAuthStateChange((event, s) => {
     if (event === 'PASSWORD_RECOVERY') recovery?.()
@@ -76,6 +83,7 @@ export async function authenticate(form, register) {
         notice:
           'Almost done! Open the confirmation email we sent and follow its link, then log in. Check your spam folder if it does not arrive.',
       }
+    welcome = true
     return
   }
   const previous = localStorage.getItem('remember')
@@ -104,6 +112,7 @@ export async function authenticate(form, register) {
       if (error || !data?.access_token) throw denied()
       if ((await db.auth.setSession(data)).error) throw denied()
     }
+    welcome = true
   } catch (error) {
     // A failed attempt must not change where the next session is stored.
     if (previous === null) localStorage.removeItem('remember')
