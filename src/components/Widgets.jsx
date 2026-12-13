@@ -1,6 +1,7 @@
 import React from 'react'
 import { Panel, Person, useApp, when } from './ui'
 import { Shoutbox } from '../pages/Community'
+import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
 export function Stats() {
   const { widgets: w } = useApp()
@@ -65,6 +66,7 @@ export function Right() {
   const { widgets: w } = useApp()
   return (
     <aside className="right">
+      <Radio />
       <Shoutbox />
       {w && (
         <>
