@@ -80,8 +80,9 @@ function Privacy() {
         </tbody>
       </table>
       <p>
-        We do not use advertising, analytics or tracking tools, and we do not buy or build profiles
-        of you.
+        We do not use advertising or analytics tools, and we do not buy or build profiles of you.
+        The only third-party content is the optional Lagoon Radio player and images members embed,
+        both described below.
       </p>
       <h3>2. What other people can see</h3>
       <p>
@@ -121,6 +122,15 @@ function Privacy() {
           <b>Other websites:</b> members can embed images from other sites in posts. Your browser
           contacts that site to load the image, which shows it your IP address. We cannot control
           this.
+        </li>
+        <li>
+          <b>YouTube (Google):</b> Lagoon Radio plays music through YouTube&apos;s privacy-enhanced
+          player. Nothing is loaded from YouTube until you press play. After that, Google receives
+          your IP address and browser details and may store cookies or similar data under{' '}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+            Google&apos;s privacy policy
+          </a>
+          .
         </li>
         <li>
           <b>Authorities and professional advisers</b> where the law requires or to protect our
@@ -378,6 +388,14 @@ function Cookies() {
           </tr>
           <tr>
             <td>
+              <code>lagoon-radio</code>
+            </td>
+            <td>Local storage</td>
+            <td>Remembers the last Lagoon Radio song and your volume.</td>
+            <td>Until cleared.</td>
+          </tr>
+          <tr>
+            <td>
               <code>lagoon-splash</code>
             </td>
             <td>Session storage</td>
@@ -391,6 +409,15 @@ function Cookies() {
         <code>__cf_bm</code>) on real-time connections to tell real visitors from bots. It is
         necessary to keep the service safe and short-lived. Other websites that host images embedded
         in posts may set their own cookies when your browser loads those images.
+      </p>
+      <p>
+        <b>Lagoon Radio.</b> The music player uses YouTube&apos;s privacy-enhanced mode
+        (youtube-nocookie.com). It loads nothing until you press play. Once it plays, Google may
+        store cookies or similar data in your browser, as described in{' '}
+        <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">
+          Google&apos;s cookie policy
+        </a>
+        . If you never press play, YouTube is not contacted.
       </p>
       <p>
         More about how we use data is in the <a href="#privacy">Privacy Policy</a>.

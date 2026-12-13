@@ -140,7 +140,7 @@ export function Badges() {
           <Art name="heart" size={18} />
         </i>
         <span>
-          NO ADS<small>no trackers</small>
+          NO ADS<small>no analytics</small>
         </span>
       </a>
       <span className="b88 b-silver">

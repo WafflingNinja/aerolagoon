@@ -35,3 +35,12 @@ Transform and opacity only. Honour `prefers-reduced-motion`. Sound off by defaul
 - Favicon: the ringed globe (`public/favicon.svg`).
 
 To turn an effect off, remove its component from `src/main.jsx` (`Splash`, `Trail`, `Ticker`) or its rules from `retro.css`.
+
+## Lagoon Radio (`src/components/Radio.jsx`, `src/lib/playlist.js`)
+A media player window at the top of the right sidebar. It plays one YouTube compilation and treats each of its 41 chapters as a song: title, artist, progress, previous, play or pause, next, volume and a song list. It keeps playing across pages and loops back to the first song at the end.
+
+- Nothing loads from YouTube until someone presses play. It uses the privacy-enhanced `youtube-nocookie.com` player, allowed by `frame-src` in the CSP.
+- The page controls the player with YouTube's embed messages, so no YouTube script runs in the site's own pages.
+- YouTube's terms require the player to stay visible and at least 200 px tall, so the video area is always shown and the window has no minimise button.
+- The last song and volume are kept in `localStorage` under `lagoon-radio`.
+- To change the music, edit `VIDEO`, `VIDEO_LENGTH` and `TRACKS` in `src/lib/playlist.js`. The times are the chapter starts from YouTube.
