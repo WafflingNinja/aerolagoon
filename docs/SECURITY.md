@@ -3,6 +3,7 @@
 The browser is hostile. Every rule below is enforced in the database.
 
 - RLS policies for select, insert, update and delete on each table. No policy means no access.
+- Views run with the owner's rights and skip RLS: grant them SELECT only, never INSERT, UPDATE or DELETE. Simple views are auto-updatable, so a broad grant becomes a write path around RLS.
 - Column protection: users cannot write `role`, counts, rank or ban state (revoke column grants).
 - `security definer` functions set `search_path = ''` and check `auth.uid()` and role first.
 - Banned users are blocked by a shared `is_banned()` check in insert and update policies.
