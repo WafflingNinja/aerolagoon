@@ -1,15 +1,29 @@
 import React, { useState } from 'react'
-import { members, authenticate, saveProfile } from '../api/auth'
+import { members, authenticate, saveProfile, requestReset, setNewPassword } from '../api/auth'
+import { PASSWORD_HELP } from '../lib/validate'
+import { MIN_AGE } from '../legal/operator'
 import { activity } from '../api/forum'
 import { Art } from '../assets/svg/Art'
 import { useApp, Panel, Form, Person, Pages, useData, Feedback, Empty } from '../components/ui'
-export function Auth({ register }) {
+export function Auth({ register, gate }) {
+  const { me } = useApp()
+  if (me && !gate)
+    return (
+      <Panel title="Already logged in" icon="buddy">
+        <p>
+          You are logged in as <b>{me.username}</b>. <a href="#home">Go to the home page</a>
+        </p>
+      </Panel>
+    )
   return (
     <Panel title={register ? 'Create your account' : 'Log in'} icon="buddy">
+      {gate && <p>Log in to see this page.</p>}
       <Form
         label={register ? 'Register' : 'Log in'}
         submit={(data) => authenticate(data, register)}
-        after={() => (location.hash = 'home')}
+        after={() => {
+          if (!gate) location.hash = 'home'
+        }}
       >
         <label>
           {register ? 'Username' : 'Username or email'}
@@ -17,6 +31,7 @@ export function Auth({ register }) {
             required
             autoComplete="username"
             name="username"
+            maxLength={register ? 24 : 254}
             pattern={register ? '[A-Za-z0-9_]{3,24}' : undefined}
             title={register ? '3–24 letters, numbers or underscores' : undefined}
           />
@@ -24,7 +39,7 @@ export function Auth({ register }) {
         {register && (
           <label>
             Email
-            <input name="email" type="email" autoComplete="email" required />
+            <input name="email" type="email" autoComplete="email" maxLength={254} required />
           </label>
         )}
         <label>
@@ -33,23 +48,113 @@ export function Auth({ register }) {
             type="password"
             name="password"
             maxLength={256}
+            minLength={register ? 10 : undefined}
             required
             autoComplete={register ? 'new-password' : 'current-password'}
+            aria-describedby={register ? 'password-help' : undefined}
           />
         </label>
         {register && (
-          <label>
-            Confirm password
-            <input type="password" name="confirm" required autoComplete="new-password" />
-          </label>
+          <>
+            <small id="password-help">{PASSWORD_HELP}</small>
+            <label>
+              Confirm password
+              <input
+                type="password"
+                name="confirm"
+                maxLength={256}
+                required
+                autoComplete="new-password"
+              />
+            </label>
+            <label>
+              <input name="age" type="checkbox" required /> I am at least {MIN_AGE} years old.
+            </label>
+            <label>
+              <input name="terms" type="checkbox" required /> I have read and accept the{' '}
+              <a href="#terms" target="_blank" rel="noopener">
+                Terms of Service
+              </a>
+              , the{' '}
+              <a href="#privacy" target="_blank" rel="noopener">
+                Privacy Policy
+              </a>{' '}
+              and the{' '}
+              <a href="#rules" target="_blank" rel="noopener">
+                Community Rules
+              </a>
+              .
+            </label>
+          </>
         )}
         <label>
-          <input name="remember" type="checkbox" /> Remember me
+          <input name="remember" type="checkbox" /> Remember me on this device
         </label>
       </Form>
-      <a href={register ? '#login' : '#register'}>
-        {register ? 'Already registered? Log in' : 'Create an account'}
-      </a>
+      <p>
+        <a href={register ? '#login' : '#register'}>
+          {register ? 'Already registered? Log in' : 'Create an account'}
+        </a>
+        {!register && (
+          <>
+            {' · '}
+            <a href="#forgot">Forgot your password?</a>
+          </>
+        )}
+      </p>
+    </Panel>
+  )
+}
+export function Forgot() {
+  return (
+    <Panel title="Reset your password" icon="buddy">
+      <p>Enter the email address of your account and we will send you a reset link.</p>
+      <Form label="Send reset link" submit={requestReset} after={() => {}}>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" maxLength={254} required />
+        </label>
+      </Form>
+      <a href="#login">Back to log in</a>
+    </Panel>
+  )
+}
+export function Reset() {
+  const { uid } = useApp()
+  if (!uid)
+    return (
+      <Panel title="Choose a new password" icon="buddy">
+        <p>
+          This reset link has expired or was already used. <a href="#forgot">Request a new one</a>
+        </p>
+      </Panel>
+    )
+  return (
+    <Panel title="Choose a new password" icon="buddy">
+      <Form label="Change password" submit={setNewPassword} after={() => (location.hash = 'home')}>
+        <label>
+          New password
+          <input
+            type="password"
+            name="password"
+            maxLength={256}
+            minLength={10}
+            required
+            autoComplete="new-password"
+          />
+        </label>
+        <small>{PASSWORD_HELP}</small>
+        <label>
+          Confirm new password
+          <input
+            type="password"
+            name="confirm"
+            maxLength={256}
+            required
+            autoComplete="new-password"
+          />
+        </label>
+      </Form>
     </Panel>
   )
 }

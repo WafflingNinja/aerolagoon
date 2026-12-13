@@ -12,3 +12,16 @@
 6. After registering on the live site, make yourself administrator in the Supabase SQL editor:
 
        update public.profiles set role = 'admin' where username = 'YOUR_NAME';
+
+## Before you publish: legal pages and Supabase email links
+
+The site has a Privacy Policy, Terms of Service, Community Rules, Cookies page and Copyright notice (`src/pages/Legal.jsx`). They are written for how this app really works, but they are a starting point, not legal advice. Have a lawyer review them for your country before launch. Specifically:
+
+1. Set two public repository variables (GitHub: Settings, Secrets and variables, Actions, Variables):
+   - `VITE_OPERATOR_NAME`: your name or the organization that runs the site (shown as the data controller).
+   - `VITE_CONTACT_EMAIL`: an address for privacy, takedown and legal requests. Without it the pages only offer a private message to an administrator, which people without an account cannot use.
+   For local builds put the same two names in `.env.local`.
+2. If you serve people in the US, register a DMCA designated agent with the US Copyright Office to get the safe harbor the copyright page describes.
+3. When you change the policies in a way members must accept, update `LEGAL_VERSION` and `LEGAL_DATE` in `src/legal/operator.js`.
+4. In Supabase, Authentication, URL Configuration: set the Site URL to the live site and add `https://wafflingninja.github.io/aerolagoon/` (and any local dev URL) to Redirect URLs. Confirmation and password reset links return there. Without this, those links fail.
+5. Account deletion is handled by request through the contact address. A self-service delete button is not built yet.

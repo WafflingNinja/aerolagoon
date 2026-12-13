@@ -2,7 +2,13 @@ import { createClient } from '@supabase/supabase-js'
 const storage = {
   getItem: (k) => sessionStorage.getItem(k) ?? localStorage.getItem(k),
   setItem(k, v) {
-    ;(localStorage.remember === 'yes' ? localStorage : sessionStorage).setItem(k, v)
+    // Keep the session in exactly one place so an old "remember me" copy cannot linger.
+    const [keep, drop] =
+      localStorage.getItem('remember') === 'yes'
+        ? [localStorage, sessionStorage]
+        : [sessionStorage, localStorage]
+    drop.removeItem(k)
+    keep.setItem(k, v)
   },
   removeItem(k) {
     localStorage.removeItem(k)
