@@ -79,7 +79,12 @@ export function Board() {
             <div className="subject">
               {t.pinned && <Pin size={15} />}
               {t.locked && <Lock size={15} />}
-              {t.unread && <strong className="badge">New</strong>}{' '}
+              {t.unread && <strong className="badge">Unread</strong>}
+              {Date.now() - new Date(t.created_at) < 864e5 && (
+                <span className="burst" title="Started in the last 24 hours">
+                  NEW!
+                </span>
+              )}{' '}
               <a href={'#thread/' + t.id}>{t.title}</a>
               <small>
                 {t.username || 'Deleted member'} · {when(t.last_post_at)} · {t.board}

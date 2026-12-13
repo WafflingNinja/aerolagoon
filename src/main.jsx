@@ -7,7 +7,7 @@ import { Paint, Art } from './assets/svg/Art'
 import { Home } from './pages/Home'
 import { Auth, Forgot, Reset, Members } from './pages/Account'
 import { Legal, PAGES as LEGAL_PAGES } from './pages/Legal'
-import { watchAuth, account, logout, prefs } from './api/auth'
+import { watchAuth, account, logout, prefs, takeWelcome } from './api/auth'
 import { Person } from './components/ui'
 import './styles/base.css'
 import './styles/forum.css'
@@ -22,6 +22,8 @@ import { Options, Bubbles, Footer, Problem, Boundary } from './components/Extras
 import { tone } from './lib/sound'
 import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
 import './styles/polish.css'
+import './styles/retro.css'
+import { Splash, Trail, Ticker } from './components/Retro'
 const Forum = React.lazy(() =>
   import('./pages/Forum').then((m) => ({
     default: ({ name }) =>
@@ -107,8 +109,14 @@ function App() {
     }
   }, [sound])
   useEffect(() => {
+    if (me && takeWelcome()) {
+      toast(me.username + ' has just signed in.')
+      if (sound) tone(660)
+    }
+  }, [me])
+  useEffect(() => {
     if (!notice) return
-    const timer = setTimeout(() => toast(''), 3500)
+    const timer = setTimeout(() => toast(''), 5000)
     return () => clearTimeout(timer)
   }, [notice])
   const [data, populate] = useState(),
@@ -117,7 +125,7 @@ function App() {
     () =>
       connect(uid, (table, type, row) => {
         if (type === 'INSERT' && table === 'notifications') {
-          toast(row.label)
+          toast('New activity: ' + row.label)
           if (sound) tone(row.target.startsWith('messages/') ? 855 : 730)
         }
         if (table === 'all') bump((v) => v + 1)
@@ -150,6 +158,8 @@ function App() {
       }}
     >
       <Paint />
+      <Splash />
+      <Trail />
       <Sky />
       <Bubbles />
       <a
@@ -162,8 +172,18 @@ function App() {
       >
         Skip to content
       </a>
-      <div role="status" className={notice ? 'toast' : ''}>
-        {notice && <>New activity: {notice}</>}
+      <div role="status" className={notice ? 'toast msn' : ''}>
+        {notice && (
+          <>
+            <div className="toast-bar">
+              <Art name="globe" size={16} /> AeroLagoon
+            </div>
+            <div className="toast-body">
+              <Art name="buddy" size={40} />
+              <p>{notice}</p>
+            </div>
+          </>
+        )}
       </div>
       {callbackMessage && !hideCallback && (
         <div className={'callback' + (authCallback.error ? ' bad' : '')} role="alert">
@@ -183,7 +203,7 @@ function App() {
         <nav>
           <a className="logo" href="#home">
             <Art name="globe" size={50} />
-            AeroLagoon
+            <span className="wordart">AeroLagoon</span>
           </a>
           <button
             className="mobile gel"
@@ -245,6 +265,7 @@ function App() {
           <Options />
         </nav>
       </header>
+      <Ticker />
       <main tabIndex="-1">
         {name === 'home' && (
           <div className="welcome">

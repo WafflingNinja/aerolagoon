@@ -42,12 +42,18 @@ export function Left() {
         </div>
       </Panel>
       <Panel title="Online now" icon="buddy" dismiss>
-        {w?.online.map((u) => (
-          <div key={u.id}>
-            <Person user={u} />
-          </div>
-        ))}
-        {w && !w.online.length && 'No members online.'}
+        {w && (
+          <details className="contacts" open>
+            <summary>Online ({w.online.length})</summary>
+            {w.online.map((u) => (
+              <div key={u.id} className="contact">
+                <Person user={u} />
+                {u.status !== 'Online' && <small>({u.status})</small>}
+              </div>
+            ))}
+            {!w.online.length && <p>No members online.</p>}
+          </details>
+        )}
       </Panel>
       <Panel title="Statistics" icon="drop" dismiss>
         <Stats />

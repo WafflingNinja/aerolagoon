@@ -6,6 +6,7 @@ import { useApp, Empty, Panel } from './ui'
 import { Stats } from './Widgets'
 import { tone } from '../lib/sound'
 import { LINKS } from '../pages/Legal'
+import { Badges, BackToTop } from './Retro'
 export function Options() {
   const { me, theme, sound, refresh } = useApp(),
     [error, set] = useState(false)
@@ -107,6 +108,11 @@ export function Footer() {
         <Stats />
         <span>{theme}</span>
         <time>{date.toLocaleTimeString()}</time>
+      </div>
+      <div className="row footer-extras">
+        <Badges />
+        <span className="spacer" />
+        <BackToTop />
       </div>
       <nav className="legal" aria-label="Legal">
         {LINKS.map(([id, label]) => (

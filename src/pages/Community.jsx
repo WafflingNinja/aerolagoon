@@ -14,6 +14,7 @@ import {
 } from '../components/ui'
 import { notices, unread, shouts, mail, send, mark } from '../api/community'
 import { rpc } from '../api/forum'
+import { Rich } from '../components/Retro'
 export function Shoutbox() {
   const { me, events } = useApp(),
     [page, set] = useState(1),
@@ -39,7 +40,7 @@ export function Shoutbox() {
                     })}
                   </small>
                 </div>
-                {s.body}
+                <Rich text={s.body} />
                 {staff(me) && <Mod action="remove shout" id={s.id} />}
               </div>
             ))
@@ -208,7 +209,7 @@ function Mail() {
             .reverse()
             .map((m) => (
               <div key={m.id} className={'message ' + (m.sender === me.id ? 'outgoing' : '')}>
-                {m.body}
+                <Rich text={m.body} />
                 <small>
                   {when(m.created_at)} {m.sender === me.id && (m.read_at ? ' · Read' : ' · Sent')}
                 </small>
