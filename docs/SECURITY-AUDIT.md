@@ -38,7 +38,7 @@ The browser talks to Supabase directly with the public key and the user's JWT. A
 
 ## Confirmed vulnerabilities
 
-### 1. CRITICAL (where default API grants are on): anyone can write through views that skip RLS
+### 1. CRITICAL where default API grants are on; not exploitable on production: anyone can write through views that skip RLS
 
 Class: CWE-284 Improper Access Control / CWE-732 Incorrect Permission Assignment.
 
@@ -56,9 +56,10 @@ Class: CWE-284 Improper Access Control / CWE-732 Incorrect Permission Assignment
   ```sql
   select table_name, grantee, privilege_type from information_schema.role_table_grants
   where table_schema = 'public' and grantee in ('anon','authenticated')
-    and table_name in ('presence','shout_history','board_stats') and privilege_type <> 'SELECT';
+    and table_name in ('presence','shout_history','board_stats') and privilege_type in ('INSERT','UPDATE','DELETE');
   ```
-  Any row means the live project is exploitable.
+  Any row means the project is exploitable. TRUNCATE, REFERENCES and TRIGGER on a view cannot be used through the API: Postgres cannot truncate a view or reference one from a foreign key, and API callers cannot run `CREATE TRIGGER`.
+- **Live result (13 December 2026):** the owner ran the check on the production project. `anon` and `authenticated` hold only TRUNCATE, REFERENCES and TRIGGER on the three views, with no INSERT, UPDATE or DELETE. The production site was therefore not exploitable. The defect is latent: it is live on any project or local stack that keeps Supabase's default grants.
 - **Fix (applied):** `supabase/migrations/20261213000100_view_privileges.sql` revokes everything on every view in `public` from `public`, `anon` and `authenticated`. It then re-grants only SELECT and removes the schema's default grants for future objects. Verified locally under both grant settings: the three writes fail with `permission denied for view`, every read the app uses still works, private messages still work, and a new table or view gets no grants. Regression test: `tests/views.test.js`. It needs the live test project, so it has not been run.
 
 No other candidate survived verification. The refuted candidates are listed below with the evidence that refuted them.
@@ -67,7 +68,7 @@ No other candidate survived verification. The refuted candidates are listed belo
 
 1. **Username login brute force.** `supabase/functions/username-login/handler.js:31` calls `/auth/v1/token` from the server without forwarding the caller's IP. Supabase Auth limits sign-in attempts per IP, so this function may be limited by its own egress IP. That would either give no per-attacker limit or one lockout shared by everyone. Owner check on the test project: make 40 bad attempts against a test account and see whether a 429 arrives, and whether a normal login from another network fails at the same time.
 2. **Auth settings.** The 10-character password rule exists only in the client (`src/lib/validate.js`); the Auth API accepts whatever the project minimum is (Supabase default: 6). Check Auth → Providers → Email for "Confirm email", the minimum password length, and leaked-password protection.
-3. **Default grants** on the production and test projects: the query in finding 1.
+3. **Default grants** on the test project: the query in finding 1. Production was checked: not exposed.
 
 ## Refuted candidates (checked, not vulnerabilities)
 
