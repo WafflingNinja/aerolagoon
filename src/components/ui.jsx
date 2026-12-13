@@ -125,6 +125,36 @@ export function Button({ children, color = '', ...props }) {
     </button>
   )
 }
+// Roles shown next to a name. Staff is the official house account; Bot accounts are automated.
+const ROLES = {
+  admin: ['Admin', 'Site administrator'],
+  moderator: ['Moderator', 'Community moderator'],
+  staff: ['Staff', 'Official account of the AeroLagoon team'],
+  bot: ['Bot', 'Automated account, not a person'],
+}
+export const systemAccount = (role) => role === 'staff' || role === 'bot'
+export function RoleBadge({ role }) {
+  const [label, help] = ROLES[role] || []
+  return label ? (
+    <small className={'role ' + role} title={help}>
+      {label}
+    </small>
+  ) : null
+}
+// A name without a full member record, for lists and notices.
+export function Name({ name, role }) {
+  return (
+    <>
+      {name || 'Deleted member'}
+      {name && (
+        <>
+          {' '}
+          <RoleBadge role={role} />
+        </>
+      )}
+    </>
+  )
+}
 export function Person({ user, large = false }) {
   return user ? (
     <a className="person" href={'#member/' + user.id}>
@@ -133,6 +163,7 @@ export function Person({ user, large = false }) {
         <i aria-label={user.status} title={user.status} className={'dot ' + user.status} />
       </span>
       {user.username}
+      <RoleBadge role={user.role} />
       {user.demo && <small>Demo</small>}
     </a>
   ) : (

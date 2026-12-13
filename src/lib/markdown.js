@@ -2,7 +2,10 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import { splitEmoticons } from './emoticons'
 const md = new MarkdownIt({ html: false, breaks: true })
+// Links to pages of this site, such as #board/3 or #thread/12. Nothing else may follow the hash.
+const ROUTE = /^#[a-z]+(\/[A-Za-z0-9_-]+)?$/
 md.validateLink = (value) => {
+  if (ROUTE.test(value)) return true
   try {
     return /^https?:\/\//i.test(value) && !!new URL(value).hostname
   } catch {
@@ -65,6 +68,6 @@ export function markdown(text) {
       'span',
     ],
     ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'role', 'aria-label'],
-    ALLOWED_URI_REGEXP: /^https?:\/\//i,
+    ALLOWED_URI_REGEXP: /^(https?:\/\/|#[a-z]+(\/[A-Za-z0-9_-]+)?$)/i,
   })
 }

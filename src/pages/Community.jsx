@@ -11,6 +11,7 @@ import {
   Feedback,
   Empty,
   when,
+  Name,
 } from '../components/ui'
 import { notices, unread, shouts, mail, send, mark } from '../api/community'
 import { rpc } from '../api/forum'
@@ -108,7 +109,7 @@ function Alerts({ compact = false }) {
               mark('notify', n.id).catch(() => {})
             }}
           >
-            {n.profiles?.username || 'Deleted member'} {n.label}
+            <Name name={n.profiles?.username} role={n.profiles?.role} /> {n.label}
           </a>
           <small>{when(n.created_at)}</small>
         </div>

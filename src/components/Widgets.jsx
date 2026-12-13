@@ -1,5 +1,5 @@
 import React from 'react'
-import { Panel, Person, useApp, when } from './ui'
+import { Panel, Person, useApp, when, Name } from './ui'
 import { Shoutbox } from '../pages/Community'
 import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
@@ -88,8 +88,11 @@ export function Right() {
                         <>
                           <a href={'#' + ('member' in r ? 'post/' : 'thread/') + r.id}>{r.title}</a>
                           <small>
-                            {r.member?.username || r.username || 'Deleted member'} ·{' '}
-                            {when(r.last_post_at || r.created_at)}
+                            <Name
+                              name={r.member?.username || r.username}
+                              role={r.member?.role || r.author_role}
+                            />{' '}
+                            · {when(r.last_post_at || r.created_at)}
                           </small>
                         </>
                       )}

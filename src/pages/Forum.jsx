@@ -10,6 +10,8 @@ import {
   Feedback,
   when,
   Action,
+  Name,
+  systemAccount,
 } from '../components/ui'
 import { Editor, Body } from '../components/Editor'
 import { Art } from '../assets/svg/Art'
@@ -87,7 +89,7 @@ export function Board() {
               )}{' '}
               <a href={'#thread/' + t.id}>{t.title}</a>
               <small>
-                {t.username || 'Deleted member'} · {when(t.last_post_at)} · {t.board}
+                <Name name={t.username} role={t.author_role} /> · {when(t.last_post_at)} · {t.board}
               </small>
               <p>{t.description}</p>
             </div>
@@ -115,7 +117,9 @@ function Post({ p, t, quote }) {
     <article id={'entry' + p.id}>
       <div className="row">
         <Person user={p.member} />
-        {p.member && <span className="badge">{p.member.rank}</span>}
+        {p.member && !systemAccount(p.member.role) && (
+          <span className="badge">{p.member.rank}</span>
+        )}
         <span className="spacer" />
         <Report kind="post" id={p.id} />
         {!p.op && staff(me) && <Mod action="delete post" id={p.id} />}

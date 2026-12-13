@@ -58,7 +58,7 @@ export const notices = (page) =>
   slice(
     db
       .from('notifications')
-      .select('*,profiles!notifications_actor_fkey(username)')
+      .select('*,profiles!notifications_actor_fkey(username,role)')
       .order('id', { ascending: false }),
     page,
   )

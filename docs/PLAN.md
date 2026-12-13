@@ -15,3 +15,14 @@ The design system starts in stage 1, not stage 6.
 ## Fixes after release
 
 - Registration and login hardening: precise error messages, email-link handling, forgot and reset password, consent and age checkboxes, session stored in one place. Legal pages added. Verified in the browser against a mocked Supabase; not yet exercised against the live project.
+
+## Community launch (December 2026)
+
+Make the empty forum feel active without inventing anyone. Every account says what it is.
+
+- [x] 1. House account and starter threads: `AeroLagoon` (role `staff`, Staff badge) cannot sign in or receive messages. 13 starter threads across all four categories, including a pinned guide and a pinned introductions thread. Names that look official or end in "bot" are reserved.
+- [ ] 2. Transparent bots
+- [ ] 3. Visible activity
+- [ ] 4. First visit
+
+Verified on a local Postgres 16 with a minimal Supabase stand-in, not yet on `aerolagoon-test` (no test credentials in this environment). `tests/system.test.js` covers it once they are available.

@@ -1,5 +1,5 @@
 import { db, get } from './client'
-import { passwordProblem, USERNAME } from '../lib/validate'
+import { passwordProblem, USERNAME, RESERVED } from '../lib/validate'
 import { LEGAL_VERSION, MIN_AGE } from '../legal/operator'
 const home = () => location.origin + location.pathname
 // Set after a successful sign-in in this tab, so the app can greet the member once.
@@ -60,6 +60,10 @@ export async function authenticate(form, register) {
     username = form.username.trim()
   if (register) {
     if (!USERNAME.test(username)) throw Error('Usernames use 3–24 letters, numbers or underscores.')
+    if (RESERVED.test(username))
+      throw Error(
+        'That name is reserved for official or bot accounts. Names cannot contain "AeroLagoon" or end in "bot".',
+      )
     const problem = passwordProblem(password, confirm)
     if (problem) throw Error(problem)
     if (!age) throw Error(`You must be at least ${MIN_AGE} years old to register.`)
