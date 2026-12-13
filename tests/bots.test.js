@@ -65,3 +65,19 @@ it('posts at most one question a day and one digest a week', async () => {
   expect(await ok(admin.rpc('run_bot', { job: 'digest' }))).toBe(0)
   expect(await recentPosts(tide.id, 6 * 864e5)).toBeLessThanOrEqual(1)
 }, 60000)
+
+it('counts only member posts as activity', async () => {
+  const a = await member()
+  const tid = await ok(
+    a.db.rpc('new_thread', { board: 3, subject: 'Activity check', summary: '', content: 'Hi' }),
+  )
+  await ok(admin.rpc('run_bot', { job: 'welcome' }))
+  const row = await ok(
+    client().from('active_threads').select('posts,people').eq('id', tid).single(),
+  )
+  expect(row).toEqual({ posts: 1, people: 1 })
+  const top = await ok(
+    client().from('members').select('role').not('role', 'in', '(staff,bot)').limit(50),
+  )
+  expect(top.every((m) => !['staff', 'bot'].includes(m.role))).toBe(true)
+}, 60000)
