@@ -40,7 +40,13 @@ export async function widgets() {
     db.from('site_settings').select().single(),
     db.from('community').select().single(),
     db.from('members').select().neq('status', 'Offline').limit(12),
-    db.from('members').select().gt('posts', 0).order('posts', { ascending: false }).limit(4),
+    db
+      .from('members')
+      .select()
+      .not('role', 'in', '(staff,bot)')
+      .gt('posts', 0)
+      .order('posts', { ascending: false })
+      .limit(4),
     db.from('discussions').select().order('last_post_at', { ascending: false }).limit(5),
     db.from('discussions').select().eq('board_id', 2).order('id', { ascending: false }).limit(3),
     db
@@ -48,9 +54,23 @@ export async function widgets() {
       .select('id,title,member,created_at')
       .order('id', { ascending: false })
       .limit(4),
+    db
+      .from('members')
+      .select()
+      .not('role', 'in', '(staff,bot)')
+      .order('created_at', { ascending: false })
+      .limit(5),
+    db
+      .from('active_threads')
+      .select()
+      .order('posts', { ascending: false })
+      .order('last_post_at', { ascending: false })
+      .limit(5),
   ]
-  const [site, stats, online, top, latest, news, activity] = await Promise.all(requests.map(get))
-  return { site, stats, online, top, latest, news, activity }
+  const [site, stats, online, top, latest, news, activity, newest, active] = await Promise.all(
+    requests.map(get),
+  )
+  return { site, stats, online, top, latest, news, activity, newest, active }
 }
 export const shouts = (page) =>
   slice(db.from('shout_history').select().order('id', { ascending: false }), page, 6)
@@ -58,7 +78,7 @@ export const notices = (page) =>
   slice(
     db
       .from('notifications')
-      .select('*,profiles!notifications_actor_fkey(username)')
+      .select('*,profiles!notifications_actor_fkey(username,role)')
       .order('id', { ascending: false }),
     page,
   )

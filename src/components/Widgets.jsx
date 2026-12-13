@@ -1,19 +1,26 @@
 import React from 'react'
-import { Panel, Person, useApp, when } from './ui'
+import { Panel, Person, useApp, when, Name } from './ui'
 import { Shoutbox } from '../pages/Community'
 import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
+import { enough, shownStats } from '../lib/activity'
+// Real totals only. A number too small to be worth showing is left out, not rounded up.
 export function Stats() {
-  const { widgets: w } = useApp()
-  return w ? (
+  const { widgets: w } = useApp(),
+    shown = shownStats(w?.stats)
+  return shown.length ? (
     <div className="stats">
-      {Object.entries(w.stats).map(([key, n]) => (
+      {shown.map(([key, n]) => (
         <span key={key}>
           <b>{n}</b> {key}
         </span>
       ))}
     </div>
   ) : null
+}
+const joined = (value) => {
+  const days = Math.floor((Date.now() - new Date(value)) / 864e5)
+  return days < 1 ? 'joined today' : days === 1 ? 'joined yesterday' : `joined ${days} days ago`
 }
 export function Left() {
   const { categories, widgets: w, me } = useApp()
@@ -42,8 +49,8 @@ export function Left() {
           ))}
         </div>
       </Panel>
-      <Panel title="Online now" icon="buddy" dismiss>
-        {w && (
+      {w && enough('buddies', w.online.length) && (
+        <Panel title="Online now" icon="buddy" dismiss>
           <details className="contacts" open>
             <summary>Online ({w.online.length})</summary>
             {w.online.map((u) => (
@@ -52,53 +59,97 @@ export function Left() {
                 {u.status !== 'Online' && <small>({u.status})</small>}
               </div>
             ))}
-            {!w.online.length && <p>No members online.</p>}
           </details>
-        )}
-      </Panel>
-      <Panel title="Statistics" icon="drop" dismiss>
-        <Stats />
-      </Panel>
+        </Panel>
+      )}
+      {w && enough('newest', w.stats.members) && w.newest.length > 0 && (
+        <Panel title="Newest members" icon="star" dismiss>
+          {w.newest.map((u) => (
+            <div key={u.id} className="notice">
+              <Person user={u} />
+              <small>{joined(u.created_at)}</small>
+            </div>
+          ))}
+        </Panel>
+      )}
+      {shownStats(w?.stats).length > 0 && (
+        <Panel title="Statistics" icon="drop" dismiss>
+          <Stats />
+        </Panel>
+      )}
     </aside>
+  )
+}
+function Topic({ r, detail }) {
+  return (
+    <div className="notice">
+      <a href={'#' + ('member' in r ? 'post/' : 'thread/') + r.id}>{r.title}</a>
+      <small>
+        {detail || (
+          <>
+            <Name name={r.member?.username || r.username} role={r.member?.role || r.author_role} />{' '}
+            · {when(r.last_post_at || r.created_at)}
+          </>
+        )}
+      </small>
+    </div>
   )
 }
 export function Right() {
   const { widgets: w } = useApp()
+  if (!w)
+    return (
+      <aside className="right">
+        <Radio />
+        <Shoutbox />
+      </aside>
+    )
   return (
     <aside className="right">
       <Radio />
       <Shoutbox />
-      {w && (
-        <>
-          {[
-            ['Latest discussions', w.latest, 'chat'],
-            ['Announcements', w.news, 'star'],
-            ['Top contributors', w.top, 'buddy'],
-            ['Recent activity', w.activity, 'drop'],
-          ].map(([title, rows, icon]) => (
-            <Panel key={title} title={title} icon={icon} dismiss>
-              {rows.length
-                ? rows.map((r) => (
-                    <div key={r.id} className="notice">
-                      {r.username && r.rank ? (
-                        <>
-                          <Person user={r} /> · {r.posts} posts
-                        </>
-                      ) : (
-                        <>
-                          <a href={'#' + ('member' in r ? 'post/' : 'thread/') + r.id}>{r.title}</a>
-                          <small>
-                            {r.member?.username || r.username || 'Deleted member'} ·{' '}
-                            {when(r.last_post_at || r.created_at)}
-                          </small>
-                        </>
-                      )}
-                    </div>
-                  ))
-                : 'Nothing posted yet.'}
-            </Panel>
+      {w.latest.length > 0 && (
+        <Panel title="Latest discussions" icon="chat" dismiss>
+          {w.latest.map((r) => (
+            <Topic key={r.id} r={r} />
           ))}
-        </>
+        </Panel>
+      )}
+      {enough('active', w.active.length) && (
+        <Panel title="Active this week" icon="drop" dismiss>
+          {w.active.map((r) => (
+            <Topic
+              key={r.id}
+              r={r}
+              detail={`${r.posts} ${r.posts === 1 ? 'post' : 'posts'} from ${r.people} ${
+                r.people === 1 ? 'member' : 'members'
+              } this week`}
+            />
+          ))}
+        </Panel>
+      )}
+      {w.news.length > 0 && (
+        <Panel title="Announcements" icon="star" dismiss>
+          {w.news.map((r) => (
+            <Topic key={r.id} r={r} />
+          ))}
+        </Panel>
+      )}
+      {enough('contributors', w.top.length) && (
+        <Panel title="Top contributors" icon="buddy" dismiss>
+          {w.top.map((r) => (
+            <div key={r.id} className="notice">
+              <Person user={r} /> · {r.posts} posts
+            </div>
+          ))}
+        </Panel>
+      )}
+      {w.activity.length > 0 && (
+        <Panel title="Recent activity" icon="drop" dismiss>
+          {w.activity.map((r) => (
+            <Topic key={r.id} r={r} />
+          ))}
+        </Panel>
       )}
     </aside>
   )

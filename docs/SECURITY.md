@@ -14,3 +14,4 @@ The browser is hostile. Every rule below is enforced in the database.
 - Markdown: raw HTML off, DOMPurify on output, links and images limited to http(s).
 - CSP meta tag restricting scripts to self and connections to the Supabase project.
 - Before every push, search the diff and build output for `service_role`.
+- Bots run as pg_cron jobs inside the database, never through the API, and a trigger caps their posts. The service role alone may call `run_bot`. Staff and bot accounts cannot sign in or receive messages, and signed-in requests cannot change their roles. See `docs/BOTS.md`.

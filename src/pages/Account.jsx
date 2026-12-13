@@ -4,7 +4,17 @@ import { PASSWORD_HELP } from '../lib/validate'
 import { MIN_AGE } from '../legal/operator'
 import { activity } from '../api/forum'
 import { Art } from '../assets/svg/Art'
-import { useApp, Panel, Form, Person, Pages, useData, Feedback, Empty } from '../components/ui'
+import {
+  useApp,
+  Panel,
+  Form,
+  Person,
+  Pages,
+  useData,
+  Feedback,
+  Empty,
+  systemAccount,
+} from '../components/ui'
 export function Auth({ register, gate }) {
   const { me } = useApp()
   if (me && !gate)
@@ -204,8 +214,12 @@ function Activity({ user }) {
   return (
     <>
       <p>
-        <span className="badge">{user.rank}</span> · {user.posts} posts · {user.threads} threads ·{' '}
-        {user.reputation} reputation
+        {!systemAccount(user.role) && (
+          <>
+            <span className="badge">{user.rank}</span> ·{' '}
+          </>
+        )}
+        {user.posts} posts · {user.threads} threads · {user.reputation} reputation
       </p>
       <h3>Recent activity</h3>
       {state.data?.map((p) => (
@@ -237,14 +251,22 @@ export function Members() {
         <>
           <Person user={u} large />
           <MemberTools u={u} />
-          {me && u.id !== me.id && (
+          {me && u.id !== me.id && !systemAccount(u.role) && (
             <a href={'#compose/' + u.username} className="gel">
               Send message
             </a>
           )}
-          <p>
-            {u.role} · {u.status} · Joined {new Date(u.created_at).toLocaleDateString()}
-          </p>
+          {systemAccount(u.role) ? (
+            <p className="system-note">
+              {u.role === 'bot'
+                ? 'This is an automated account run by the AeroLagoon team. It is not a person and cannot read messages.'
+                : 'This is the official account of the AeroLagoon team. To reach a person, message an administrator.'}
+            </p>
+          ) : (
+            <p>
+              {u.role} · {u.status} · Joined {new Date(u.created_at).toLocaleDateString()}
+            </p>
+          )}
           <p>{u.bio}</p>
           <em>{u.signature}</em>
           <Activity user={u} />

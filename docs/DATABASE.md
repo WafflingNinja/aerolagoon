@@ -2,6 +2,8 @@
 
 Tables: profiles (1:1 with auth.users), categories, boards, threads, posts, reactions, bookmarks, follows, thread_reads, thread_views, notifications, conversations, conversation_members, messages, shouts, reports, bans, user_settings, moderation_logs, site_settings.
 
+Roles: `member`, `moderator`, `admin`, plus `staff` (the house account) and `bot` (automated accounts). Bot state lives in `internal.bots`, `internal.bot_prompts` and `internal.bot_welcomed`.
+
 Supabase Auth replaces the `users` and `sessions` tables. Emails stay in `auth.users`.
 
 ## Rules

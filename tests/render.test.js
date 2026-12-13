@@ -10,3 +10,13 @@ it('renders raw HTML as text and only accepts absolute web links and images', ()
   expect(div.querySelectorAll('script,img,[onerror]')).toHaveLength(0)
   expect([...div.querySelectorAll('a')].map((a) => a.href)).toEqual(['https://example.org/'])
 })
+it('keeps links to pages of this site and drops other fragments', () => {
+  const div = document.createElement('div')
+  div.innerHTML = markdown(
+    '[board](#board/3) [rules](#rules) [bad](#board/3?x=1) [worse](#javascript:alert(1)) [two](#a/b/c)',
+  )
+  expect([...div.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+    '#board/3',
+    '#rules',
+  ])
+})

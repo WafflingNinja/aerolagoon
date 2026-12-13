@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { useApp, Action, Form } from './ui'
+import { useApp, Action, Form, systemAccount } from './ui'
 import { rpc } from '../api/forum'
 import { moderate } from '../api/admin'
 export const staff = (u) => ['admin', 'moderator'].includes(u?.role)
@@ -120,7 +120,7 @@ export function MemberTools({ u }) {
               </Form>
             )}
           </Dialog>
-          {me.role === 'admin' && (
+          {me.role === 'admin' && !systemAccount(u.role) && (
             <>
               <Mod action={u.role === 'member' ? 'promote' : 'demote'} id={u.id} />
               <Mod action="reset profile" id={u.id} />

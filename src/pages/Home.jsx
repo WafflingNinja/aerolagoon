@@ -1,5 +1,5 @@
 import React from 'react'
-import { Panel, useApp, when } from '../components/ui'
+import { Panel, useApp, when, Name } from '../components/ui'
 import { Art } from '../assets/svg/Art'
 export function Home() {
   const { categories } = useApp()
@@ -46,11 +46,11 @@ export function Home() {
                     <>
                       <a href={'#post/' + b.latest.post}>{b.latest.title}</a>
                       <small>
-                        {b.latest.username || 'Deleted member'} · {when(b.latest.at)}
+                        <Name name={b.latest.username} role={b.latest.role} /> · {when(b.latest.at)}
                       </small>
                     </>
                   ) : (
-                    'No posts yet'
+                    <a href={'#board/' + b.id}>No threads yet. Start the first one</a>
                   )}
                 </div>
               </div>

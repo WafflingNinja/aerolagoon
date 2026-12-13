@@ -10,6 +10,8 @@ import {
   Feedback,
   when,
   Action,
+  Name,
+  systemAccount,
 } from '../components/ui'
 import { Editor, Body } from '../components/Editor'
 import { Art } from '../assets/svg/Art'
@@ -19,6 +21,41 @@ function Tag({ t, action, children }) {
     <Action className="gel white" run={() => rpc('tag_thread', { tid: t.id, action })}>
       {children}
     </Action>
+  )
+}
+// Empty lists say what belongs there and how to add the first one.
+function BoardEmpty({ name, board, me, start }) {
+  if (name === 'saved')
+    return <Empty>No bookmarks yet. Press Bookmark on any thread to keep it here.</Empty>
+  if (name === 'following')
+    return (
+      <Empty>
+        You are not following any threads. Press Follow on a thread to hear about new replies.
+      </Empty>
+    )
+  if (name === 'unread') return <Empty>You are all caught up. Nothing unread right now.</Empty>
+  if (!board)
+    return (
+      <Empty>
+        No threads yet. <a href="#forums">Pick a board and start the first one</a>
+      </Empty>
+    )
+  if (board.staff_only)
+    return <Empty>No announcements yet. News from the team will appear here.</Empty>
+  return (
+    <Empty>
+      No threads yet. Start the first one!
+      <br />
+      {me ? (
+        <button className="gel lime" onClick={start}>
+          + Start a thread
+        </button>
+      ) : (
+        <a className="gel lime" href="#register">
+          Join to start it
+        </a>
+      )}
+    </Empty>
   )
 }
 export function Board() {
@@ -46,7 +83,9 @@ export function Board() {
           <>
             <span className="spacer" />
             {!me ? (
-              <a href="#login">Log in to post</a>
+              <span>
+                <a href="#register">Join</a> or <a href="#login">log in</a> to post
+              </span>
             ) : board.staff_only && me.role === 'member' ? (
               'Staff announcements'
             ) : (
@@ -70,9 +109,15 @@ export function Board() {
       {!state.data ? (
         <Feedback state={state} />
       ) : !state.data.length ? (
-        <Empty>
-          No discussions here yet. <a href="#forums">Explore the boards</a>
-        </Empty>
+        <BoardEmpty
+          name={name}
+          board={board}
+          me={me}
+          start={() => {
+            set(true)
+            scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
       ) : (
         state.data.slice(0, 15).map((t) => (
           <div className="board" key={t.id}>
@@ -87,7 +132,7 @@ export function Board() {
               )}{' '}
               <a href={'#thread/' + t.id}>{t.title}</a>
               <small>
-                {t.username || 'Deleted member'} · {when(t.last_post_at)} · {t.board}
+                <Name name={t.username} role={t.author_role} /> · {when(t.last_post_at)} · {t.board}
               </small>
               <p>{t.description}</p>
             </div>
@@ -115,7 +160,9 @@ function Post({ p, t, quote }) {
     <article id={'entry' + p.id}>
       <div className="row">
         <Person user={p.member} />
-        {p.member && <span className="badge">{p.member.rank}</span>}
+        {p.member && !systemAccount(p.member.role) && (
+          <span className="badge">{p.member.rank}</span>
+        )}
         <span className="spacer" />
         <Report kind="post" id={p.id} />
         {!p.op && staff(me) && <Mod action="delete post" id={p.id} />}
@@ -271,7 +318,12 @@ export function Thread() {
           />
         </div>
       ) : (
-        <a href="#login">Log in to reply</a>
+        <p>
+          <a className="gel lime" href="#register">
+            Join to reply
+          </a>{' '}
+          Already a member? <a href="#login">Log in</a>
+        </p>
       )}
     </Panel>
   )
