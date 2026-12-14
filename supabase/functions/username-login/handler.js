@@ -9,12 +9,13 @@ export function handler(url, secret, key) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
     try {
       if (req.method !== 'POST') return denied()
-      const { username, password } = await req.json()
+      const { username, password, captcha } = await req.json()
       if (
         typeof username !== 'string' ||
         !/^\w{3,24}$/.test(username) ||
         typeof password !== 'string' ||
-        password.length > 256
+        password.length > 256 ||
+        (captcha !== undefined && (typeof captcha !== 'string' || captcha.length > 4096))
       )
         return denied()
       const response = await fetch(`${url}/rest/v1/rpc/login_email`, {
@@ -34,6 +35,8 @@ export function handler(url, secret, key) {
         body: JSON.stringify({
           email: email || `${crypto.randomUUID()}@example.invalid`,
           password,
+          // Passed on to Auth, which checks it when CAPTCHA protection is on.
+          ...(captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {}),
         }),
       })
       if (!auth.ok || !email) return denied()

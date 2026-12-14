@@ -30,3 +30,4 @@ Applied to `aerolagoon-test` and live on 13 December 2026.
 ## Moderation (December 2026)
 
 - [x] Timed bans with a message: moderators choose a length (1 hour to 30 days, permanent, or a chosen date) and write a message the member sees on every page while banned. Bans that run out are removed every five minutes by pg_cron. Applied to `aerolagoon-test` and live on 14 December 2026.
+- [x] CAPTCHA: Cloudflare Turnstile on sign-up, log-in and password reset, switched on by the `VITE_TURNSTILE_SITE_KEY` variable (see `docs/SETUP.md`). The `username-login` function passes the token on to Auth.

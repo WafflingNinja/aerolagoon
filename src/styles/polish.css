@@ -774,6 +774,10 @@ footer .legal {
 .guest-bar .gel {
   padding: 5px 14px;
 }
+.captcha {
+  min-height: 65px;
+  margin: 6px 0;
+}
 .ban-notice {
   border-color: #e0794f;
   background: linear-gradient(#fff4ee, #ffe3d6);

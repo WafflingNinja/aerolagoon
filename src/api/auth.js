@@ -1,5 +1,6 @@
 import { db, get } from './client'
 import { passwordProblem, USERNAME, RESERVED } from '../lib/validate'
+import { captchaToken, resetCaptcha } from '../lib/captcha'
 import { LEGAL_VERSION, MIN_AGE } from '../legal/operator'
 const home = () => location.origin + location.pathname
 // Set after a successful sign-in in this tab, so the app can greet the member once.
@@ -57,6 +58,13 @@ function signupError(error) {
   return 'That username is already taken or not allowed. Try a different one.'
 }
 export async function authenticate(form, register) {
+  try {
+    return await signIn(form, register)
+  } finally {
+    resetCaptcha()
+  }
+}
+async function signIn(form, register) {
   const { password, confirm, remember, age, terms } = form,
     username = form.username.trim()
   if (register) {
@@ -69,6 +77,7 @@ export async function authenticate(form, register) {
     if (problem) throw Error(problem)
     if (!age) throw Error(`You must be at least ${MIN_AGE} years old to register.`)
     if (!terms) throw Error('Accept the Terms of Service and Privacy Policy to register.')
+    const captcha = captchaToken(form)
     localStorage.setItem('remember', remember ? 'yes' : 'no')
     const { data, error } = await db.auth.signUp({
       email: form.email.trim(),
@@ -80,6 +89,7 @@ export async function authenticate(form, register) {
           terms_accepted_at: new Date().toISOString(),
         },
         emailRedirectTo: home(),
+        captchaToken: captcha,
       },
     })
     if (error) throw Error(signupError(error))
@@ -91,12 +101,17 @@ export async function authenticate(form, register) {
     welcome = true
     return
   }
+  const captcha = captchaToken(form)
   const previous = localStorage.getItem('remember')
   localStorage.setItem('remember', remember ? 'yes' : 'no')
   try {
     const denied = () => Error('Login failed. Check your details and confirm your email.')
     if (username.includes('@')) {
-      const { error } = await db.auth.signInWithPassword({ email: username, password })
+      const { error } = await db.auth.signInWithPassword({
+        email: username,
+        password,
+        options: { captchaToken: captcha },
+      })
       if (error) {
         if (offline(error)) throw Error(NETWORK)
         if (error.status === 429) throw Error(BUSY)
@@ -109,10 +124,10 @@ export async function authenticate(form, register) {
         ? {
             data: await fetch(import.meta.env.BASE_URL + 'api/username-login', {
               method: 'POST',
-              body: JSON.stringify({ username, password }),
+              body: JSON.stringify({ username, password, captcha }),
             }).then((r) => r.json()),
           }
-        : await db.functions.invoke('username-login', { body: { username, password } })
+        : await db.functions.invoke('username-login', { body: { username, password, captcha } })
       if (error?.name === 'FunctionsFetchError') throw Error(NETWORK)
       if (error || !data?.access_token) throw denied()
       if ((await db.auth.setSession(data)).error) throw denied()
@@ -125,8 +140,20 @@ export async function authenticate(form, register) {
     throw error
   }
 }
-export async function requestReset({ email }) {
-  const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: home() })
+export async function requestReset(form) {
+  let result
+  try {
+    result = await sendReset(form)
+  } finally {
+    resetCaptcha()
+  }
+  return result
+}
+async function sendReset(form) {
+  const { error } = await db.auth.resetPasswordForEmail(form.email.trim(), {
+    redirectTo: home(),
+    captchaToken: captchaToken(form),
+  })
   if (error)
     throw Error(
       offline(error)

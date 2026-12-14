@@ -100,6 +100,7 @@ export function Auth({ register, gate }) {
         <label>
           <input name="remember" type="checkbox" /> Remember me on this device
         </label>
+        <Captcha />
       </Form>
       <p>
         <a href={register ? '#login' : '#register'}>
@@ -124,6 +125,7 @@ export function Forgot() {
           Email
           <input name="email" type="email" autoComplete="email" maxLength={254} required />
         </label>
+        <Captcha />
       </Form>
       <a href="#login">Back to log in</a>
     </Panel>
@@ -294,3 +296,4 @@ export function Members() {
   )
 }
 import { MemberTools } from '../components/Moderation'
+import { Captcha } from '../components/Captcha'
