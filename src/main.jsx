@@ -22,7 +22,7 @@ import './styles/community.css'
 import { Sky, Lagoon } from './assets/svg/Lagoon'
 import { Options, Bubbles, Footer, Problem, Boundary } from './components/Extras'
 import { tone } from './lib/sound'
-import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
+import { Menu, Search, Users, MessagesSquare, House, Gamepad2 } from 'lucide-react'
 import './styles/polish.css'
 import './styles/retro.css'
 import './styles/themes.css'
@@ -49,6 +49,7 @@ const Auth = named(accountPages, 'Auth'),
   Reset = named(accountPages, 'Reset'),
   Members = named(accountPages, 'Members')
 const Legal = named(() => import('./pages/Legal'), 'Legal')
+const Games = named(() => import('./pages/Games'), 'Games')
 // Apply the saved look before the first render, so the page never flashes the default theme.
 applyLook(loadLook())
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'
@@ -320,6 +321,9 @@ function App() {
             <a href="#members">
               <Users size={17} /> Members
             </a>
+            <a href="#games">
+              <Gamepad2 size={17} /> Games
+            </a>
             <a href="#search">
               <Search size={17} /> Search
             </a>
@@ -443,6 +447,8 @@ function App() {
                   </React.Suspense>
                 ) : ['home', 'forums'].includes(name) ? (
                   <Home />
+                ) : name === 'games' || name === 'game' ? (
+                  <Games />
                 ) : (
                   <Problem code="404" />
                 )}
