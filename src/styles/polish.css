@@ -794,3 +794,40 @@ footer .legal {
     flex-basis: calc(100% - 40px);
   }
 }
+footer .donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.panel a.donate {
+  display: block;
+  margin: 8px auto 4px;
+  text-align: center;
+  width: fit-content;
+}
+footer button.donate {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel .bitcoin {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.panel .bitcoin code {
+  overflow-wrap: anywhere;
+  user-select: all;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--rim);
+}
+.panel .bitcoin .row {
+  gap: 8px;
+  flex-wrap: wrap;
+}

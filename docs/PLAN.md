@@ -52,3 +52,9 @@ Read-only assessment of the live site. Checked against both projects through the
 - [ ] Deploy (needs the owner's approval): apply `20261216000100` and `20261217000100` to `aerolagoon-test`, run the SQL checks, apply to live, then deploy `username-login`, then run the Pages workflow on `main`. Confirm that an evil-origin preflight gets no `Access-Control-Allow-Origin`.
 - [ ] Owner settings: turn on email confirmation after setting up custom SMTP, and add the Turnstile key (`docs/SETUP.md`).
 - [ ] Realtime: confirm on `aerolagoon-test` with two members and a guest socket that private messages and notifications reach only their members.
+
+## Donations (December 2026)
+
+- [x] Optional donations to the site's operator through any external platform, switched on by `VITE_DONATE_URL` (see `docs/SETUP.md`). Footer link, closable sidebar panel, and Privacy Policy and Terms paragraphs that appear only when it is set. Donating unlocks nothing.
+- [x] Bitcoin: `VITE_BITCOIN_ADDRESS` shows a receiving address with Copy and Open in wallet buttons, and legal text that Bitcoin payments are public and cannot be reversed.
+- [ ] Owner: set `VITE_DONATE_URL` and/or `VITE_BITCOIN_ADDRESS` as repository variables, then run the Pages workflow on `main`.

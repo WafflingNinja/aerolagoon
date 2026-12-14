@@ -31,6 +31,8 @@ jobs:
           VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
           VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_DONATE_URL: ${{ vars.VITE_DONATE_URL }}
+          VITE_BITCOIN_ADDRESS: ${{ vars.VITE_BITCOIN_ADDRESS }}
       - name: Verify the public bundle and its Supabase target
         run: node scripts/check-release.mjs
         env:

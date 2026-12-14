@@ -12,6 +12,7 @@ import { bubbleCount, THEME_LABELS } from '../lib/look'
 import { watchOffscreen } from '../lib/ambient'
 import { popped } from '../lib/achievements'
 import { to } from '../router'
+import { DONATE, BITCOIN } from '../lib/donate'
 const Customize = React.lazy(() => import('./Customize'))
 export function Options() {
   const { me, theme, sound, refresh, setLook } = useApp(),
@@ -156,6 +157,20 @@ export function Footer() {
         <a href={to('forums')}>Forums</a>
         <a href={to('games')}>Games</a>
         <a href={to('members')}>Members</a>
+        {DONATE ? (
+          <a className="donate" href={DONATE.url} target="_blank" rel="noopener noreferrer">
+            <Art name="heart" size={16} /> Support AeroLagoon
+          </a>
+        ) : (
+          BITCOIN && (
+            <button
+              className="donate link"
+              onClick={() => document.getElementById('support')?.scrollIntoView()}
+            >
+              <Art name="heart" size={16} /> Support AeroLagoon
+            </button>
+          )
+        )}
         <span className="spacer" />
         <Stats />
         <span>{THEME_LABELS[theme] || theme}</span>
