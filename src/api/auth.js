@@ -18,11 +18,12 @@ export const watchAuth = (fn, recovery) => {
 }
 export const prefs = (args) => get(db.rpc('preferences', args))
 export const account = async (id) => {
-  const [profile, settings] = await Promise.all([
+  const [profile, settings, ban] = await Promise.all([
     get(db.from('members').select().eq('id', id).single()),
     get(db.from('user_settings').select().eq('user_id', id).single()),
+    get(db.from('bans').select('reason,expires_at').eq('user_id', id).maybeSingle()),
   ])
-  return { ...profile, settings }
+  return { ...profile, settings, ban }
 }
 export const members = (id, page) =>
   id

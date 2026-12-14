@@ -1,7 +1,8 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { useApp, Action, Form, systemAccount } from './ui'
 import { rpc } from '../api/forum'
 import { moderate } from '../api/admin'
+import { BAN_LENGTHS, banEnd } from '../lib/bans'
 export const staff = (u) => ['admin', 'moderator'].includes(u?.role)
 export function Dialog({ title, children }) {
   const ref = useRef()
@@ -98,6 +99,42 @@ export function ThreadTools({ t }) {
     </div>
   )
 }
+function BanForm({ u, close }) {
+  const [length, choose] = useState('86400')
+  return (
+    <Form
+      submit={({ reason, custom }) => moderate('ban', u.id, reason, banEnd(length, custom))}
+      after={close}
+      label="Ban"
+    >
+      <label>
+        Message to {u.username}
+        <textarea
+          required
+          name="reason"
+          maxLength={500}
+          placeholder="They see this message while the ban lasts."
+        />
+      </label>
+      <label>
+        Length
+        <select name="length" value={length} onChange={(e) => choose(e.target.value)}>
+          {BAN_LENGTHS.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </label>
+      {length === 'custom' && (
+        <label>
+          Ends
+          <input required type="datetime-local" name="custom" />
+        </label>
+      )}
+    </Form>
+  )
+}
 export function MemberTools({ u }) {
   const { me } = useApp()
   if (!me || me.id === u.id) return null
@@ -106,20 +143,7 @@ export function MemberTools({ u }) {
       <Report kind="member" id={u.id} />
       {staff(me) && u.role !== 'admin' && (me.role === 'admin' || u.role === 'member') && (
         <>
-          <Dialog title="Ban member">
-            {(close) => (
-              <Form
-                submit={({ reason }) => moderate('ban', u.id, reason)}
-                after={close}
-                label="Ban"
-              >
-                <label>
-                  Reason
-                  <textarea required name="reason" maxLength={500} />
-                </label>
-              </Form>
-            )}
-          </Dialog>
+          <Dialog title="Ban member">{(close) => <BanForm u={u} close={close} />}</Dialog>
           {me.role === 'admin' && !systemAccount(u.role) && (
             <>
               <Mod action={u.role === 'member' ? 'promote' : 'demote'} id={u.id} />

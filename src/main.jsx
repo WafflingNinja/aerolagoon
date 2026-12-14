@@ -24,7 +24,7 @@ import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
 import './styles/polish.css'
 import './styles/retro.css'
 import { Splash, Trail, Ticker } from './components/Retro'
-import { GuestBar } from './components/Extras'
+import { GuestBar, BanNotice } from './components/Extras'
 const Forum = React.lazy(() =>
   import('./pages/Forum').then((m) => ({
     default: ({ name }) =>
@@ -268,6 +268,7 @@ function App() {
       </header>
       <Ticker />
       {!me && uid === null && <GuestBar route={name} />}
+      {me?.ban && <BanNotice ban={me.ban} />}
       <main tabIndex="-1">
         {name === 'home' && (
           <div className="welcome">
