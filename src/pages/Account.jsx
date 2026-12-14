@@ -14,7 +14,15 @@ import {
   Feedback,
   Empty,
   systemAccount,
+  RoleBadge,
 } from '../components/ui'
+import {
+  Banner,
+  Badges as ProfileBadges,
+  Scores,
+  StyleEditor,
+  useProfileExtras,
+} from '../components/Profile'
 export function Auth({ register, gate }) {
   const { me } = useApp()
   if (me && !gate)
@@ -232,12 +240,86 @@ function Activity({ user }) {
     </>
   )
 }
+function Profile({ u }) {
+  const { me, revision } = useApp(),
+    [edit, set] = useState(''),
+    { style, bests } = useProfileExtras(u.id, revision),
+    system = systemAccount(u.role),
+    sections = {
+      about: (
+        <section key="about" className="profile-section">
+          <h3>About</h3>
+          {system ? (
+            <p className="system-note">
+              {u.role === 'bot'
+                ? 'This is an automated account run by the AeroLagoon team. It is not a person and cannot read messages.'
+                : 'This is the official account of the AeroLagoon team. To reach a person, message an administrator.'}
+            </p>
+          ) : (
+            <p>
+              {u.role} · {u.status} · Joined {new Date(u.created_at).toLocaleDateString()}
+            </p>
+          )}
+          {u.bio && <p>{u.bio}</p>}
+          {u.signature && <em>{u.signature}</em>}
+        </section>
+      ),
+      badges: (
+        <section key="badges" className="profile-section">
+          <h3>Badges</h3>
+          <ProfileBadges user={u} bests={bests} />
+        </section>
+      ),
+      games: (
+        <section key="games" className="profile-section">
+          <h3>Game scores</h3>
+          <Scores bests={bests} showcase={style.showcase} />
+        </section>
+      ),
+      activity: (
+        <section key="activity" className="profile-section">
+          <Activity user={u} />
+        </section>
+      ),
+    }
+  return (
+    <div className="profile">
+      <Banner style={style} user={u}>
+        <h2>
+          {u.username} <RoleBadge role={u.role} />
+        </h2>
+        <small>
+          <i className={'dot ' + u.status} /> {u.status}
+        </small>
+      </Banner>
+      <div className="row profile-tools">
+        <MemberTools u={u} />
+        {me && u.id !== me.id && !system && (
+          <a href={'#compose/' + u.username} className="gel">
+            Send message
+          </a>
+        )}
+        {me?.id === u.id && (
+          <>
+            <button className="gel" onClick={() => set(edit === 'profile' ? '' : 'profile')}>
+              {edit === 'profile' ? 'Cancel' : 'Edit profile'}
+            </button>
+            <button className="gel" onClick={() => set(edit === 'look' ? '' : 'look')}>
+              {edit === 'look' ? 'Cancel' : 'Decorate profile'}
+            </button>
+          </>
+        )}
+      </div>
+      {edit === 'profile' && <Edit u={me} done={() => set('')} />}
+      {edit === 'look' && <StyleEditor style={style} bests={bests} done={() => set('')} />}
+      {(system ? ['about', 'activity'] : style.sections).map((id) => sections[id])}
+    </div>
+  )
+}
 export function Members() {
   const {
       route: { id, name, page },
-      me,
     } = useApp(),
-    [edit, set] = useState(false),
     single = name === 'member',
     state = useData(() => members(single ? id : null, page), [id, page]),
     u = state.data
@@ -250,37 +332,7 @@ export function Members() {
   return (
     <Panel icon="buddy" title={single ? 'Member profile' : 'Community members'}>
       {single ? (
-        <>
-          <Person user={u} large />
-          <MemberTools u={u} />
-          {me && u.id !== me.id && !systemAccount(u.role) && (
-            <a href={'#compose/' + u.username} className="gel">
-              Send message
-            </a>
-          )}
-          {systemAccount(u.role) ? (
-            <p className="system-note">
-              {u.role === 'bot'
-                ? 'This is an automated account run by the AeroLagoon team. It is not a person and cannot read messages.'
-                : 'This is the official account of the AeroLagoon team. To reach a person, message an administrator.'}
-            </p>
-          ) : (
-            <p>
-              {u.role} · {u.status} · Joined {new Date(u.created_at).toLocaleDateString()}
-            </p>
-          )}
-          <p>{u.bio}</p>
-          <em>{u.signature}</em>
-          <Activity user={u} />
-          {me?.id === u.id && (
-            <>
-              <button className="gel" onClick={() => set(!edit)}>
-                {edit ? 'Cancel' : 'Edit profile'}
-              </button>
-              {edit && <Edit u={me} done={() => set(false)} />}
-            </>
-          )}
-        </>
+        <Profile u={u} />
       ) : (
         <>
           {u.slice(0, 20).map((m) => (
@@ -297,3 +349,4 @@ export function Members() {
 }
 import { MemberTools } from '../components/Moderation'
 import { Captcha } from '../components/Captcha'
+import '../styles/profile.css'
