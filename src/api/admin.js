@@ -1,7 +1,12 @@
 import { db, get } from './client'
 import { rpc, slice } from './forum'
-export const moderate = (action, target, detail = '') =>
-  rpc('moderate', { action, target: String(target), detail: String(detail) })
+export const moderate = (action, target, detail = '', until = null) =>
+  rpc('moderate', {
+    action,
+    target: String(target),
+    detail: String(detail),
+    ...(until ? { until } : {}),
+  })
 export const manage = (action, item, fields) => rpc('manage', { action, item, fields })
 export async function dashboard(tab, page) {
   const [reports, bans] = await Promise.all(

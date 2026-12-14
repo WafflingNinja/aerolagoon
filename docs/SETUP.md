@@ -25,3 +25,10 @@ The site has a Privacy Policy, Terms of Service, Community Rules, Cookies page a
 3. When you change the policies in a way members must accept, update `LEGAL_VERSION` and `LEGAL_DATE` in `src/legal/operator.js`.
 4. In Supabase, Authentication, URL Configuration: set the Site URL to the live site and add `https://wafflingninja.github.io/aerolagoon/` (and any local dev URL) to Redirect URLs. Confirmation and password reset links return there. Without this, those links fail.
 5. Account deletion is handled by request through the contact address. A self-service delete button is not built yet.
+
+## CAPTCHA (Cloudflare Turnstile, optional)
+
+1. In the Cloudflare dashboard, open Turnstile and add a widget for `wafflingninja.github.io` (Managed mode). It gives a site key and a secret key.
+2. In GitHub, Settings, Secrets and variables, Actions, Variables: add `VITE_TURNSTILE_SITE_KEY` with the site key. The site key is public by design. Rebuild the site.
+3. Only after that build is live: in Supabase, Authentication, Attack Protection, turn on CAPTCHA protection, choose Turnstile and paste the secret key. Turning it on earlier blocks every sign-up and log-in, because the old site sends no token.
+4. Redeploy the `username-login` Edge Function from this repository, so username log-ins pass the token on.

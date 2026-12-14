@@ -176,7 +176,9 @@ export default function Admin() {
               </>
             ) : tab === 'bans' ? (
               <>
-                {r.profiles?.username}: {r.reason} <Mod action="unban" id={r.user_id} />
+                {r.profiles?.username}:{' '}
+                {r.expires_at ? 'until ' + new Date(r.expires_at).toLocaleString() : 'permanent'} ·
+                “{r.reason}” <Mod action="unban" id={r.user_id} />
               </>
             ) : tab === 'deleted' ? (
               <>

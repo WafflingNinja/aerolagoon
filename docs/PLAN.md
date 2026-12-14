@@ -25,4 +25,9 @@ Make the empty forum feel active without inventing anyone. Every account says wh
 - [x] 3. Visible activity: Newest members, Active this week (member posts in the last seven days only), and the existing widgets now exclude the house account and bots. Each widget has a minimum real count in `src/lib/activity.js` and stays hidden below it.
 - [x] 4. First visit: guest welcome on the home page with one Join action (the header says Join too), a dismissible guest bar on inner pages, and empty states that invite the first thread, reply or shout.
 
-Not yet applied to `aerolagoon-test` or live; the owner must approve the database push. Verified on a local Postgres 16 with a minimal Supabase stand-in, not yet on `aerolagoon-test` (no test credentials in this environment). `tests/system.test.js` and `tests/bots.test.js` cover it once they are available. pg_cron was stubbed locally, so the schedules themselves are untested until the migration reaches the test project.
+Applied to `aerolagoon-test` and live on 13 December 2026.
+
+## Moderation (December 2026)
+
+- [x] Timed bans with a message: moderators choose a length (1 hour to 30 days, permanent, or a chosen date) and write a message the member sees on every page while banned. Bans that run out are removed every five minutes by pg_cron. Applied to `aerolagoon-test` and live on 14 December 2026.
+- [x] CAPTCHA: Cloudflare Turnstile on sign-up, log-in and password reset, switched on by the `VITE_TURNSTILE_SITE_KEY` variable (see `docs/SETUP.md`). The `username-login` function passes the token on to Auth.

@@ -7,6 +7,7 @@ import { Stats } from './Widgets'
 import { tone } from '../lib/sound'
 import { LINKS } from '../pages/Legal'
 import { Badges, BackToTop } from './Retro'
+import { banStatus } from '../lib/bans'
 export function Options() {
   const { me, theme, sound, refresh } = useApp(),
     [error, set] = useState(false)
@@ -192,6 +193,26 @@ export function GuestBar({ route }) {
       >
         ×
       </button>
+    </aside>
+  )
+}
+// Shown on every page while the signed-in member is banned, with the moderators' message.
+export function BanNotice({ ban }) {
+  const status = banStatus(ban)
+  if (!status) return null
+  return (
+    <aside className="guest-bar ban-notice" role="alert">
+      <Art name="flag" size={26} />
+      <p>
+        <b>{status}</b> You can read the forum but cannot post, reply, shout, react or send
+        messages.
+        {ban.reason && (
+          <>
+            <br />
+            Message from the moderators: “{ban.reason}”
+          </>
+        )}
+      </p>
     </aside>
   )
 }
