@@ -5,20 +5,57 @@ import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
 import { enough, shownStats } from '../lib/activity'
 import { to } from '../router'
-import { DONATE } from '../lib/donate'
+import { DONATE, BITCOIN } from '../lib/donate'
 // Optional and low-key: last in the sidebar, can be closed, and donating unlocks nothing.
+// The footer link scrolls here when there is no donation page to open.
 function Support() {
-  if (!DONATE) return null
+  const [copied, setCopied] = React.useState(false)
+  if (!DONATE && !BITCOIN) return null
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(BITCOIN)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
   return (
-    <Panel title="Support the lagoon" icon="heart" dismiss>
-      <p className="notice">
-        AeroLagoon has no ads and no tracking. If you enjoy it, you can chip in toward running it.
-        Completely optional: donors get no perks, and nothing changes for anyone who does not.
-      </p>
-      <a className="gel lime donate" href={DONATE.url} target="_blank" rel="noopener noreferrer">
-        Donate on {DONATE.host}
-      </a>
-    </Panel>
+    <div id="support">
+      <Panel title="Support the lagoon" icon="heart" dismiss>
+        <p className="notice">
+          AeroLagoon has no ads and no tracking. If you enjoy it, you can chip in toward running it.
+          Completely optional: donors get no perks, and nothing changes for anyone who does not.
+        </p>
+        {DONATE && (
+          <a
+            className="gel lime donate"
+            href={DONATE.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Donate on {DONATE.host}
+          </a>
+        )}
+        {BITCOIN && (
+          <div className="bitcoin">
+            <small>Bitcoin address</small>
+            <code>{BITCOIN}</code>
+            <div className="row">
+              <button className="gel" onClick={copy}>
+                {copied ? 'Copied' : 'Copy address'}
+              </button>
+              <a className="gel" href={'bitcoin:' + BITCOIN}>
+                Open in wallet
+              </a>
+            </div>
+            <small role="status">
+              {copied && 'Check the address in your wallet before you send.'} Bitcoin payments are
+              public and cannot be reversed.
+            </small>
+          </div>
+        )}
+      </Panel>
+    </div>
   )
 }
 // Real totals only. A number too small to be worth showing is left out, not rounded up.

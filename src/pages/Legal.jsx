@@ -3,7 +3,7 @@ import { Panel } from '../components/ui'
 import { operator, LEGAL_DATE, MIN_AGE } from '../legal/operator'
 import { PAGES, LINKS } from '../legal/pages'
 import { to } from '../router'
-import { DONATE } from '../lib/donate'
+import { DONATE, BITCOIN } from '../lib/donate'
 export { PAGES, LINKS }
 function Contact() {
   return operator.email ? (
@@ -131,6 +131,14 @@ function Privacy() {
             donations and to thank you.
           </li>
         )}
+        {BITCOIN && (
+          <li>
+            <b>The Bitcoin network</b> carries Bitcoin donations, which go straight to our wallet
+            with no company in between. Every Bitcoin payment is public and permanent: anyone can
+            see the amount, the time and the sending address, and anyone who links that address to
+            you can see your other payments from it. We learn who you are only if you tell us.
+          </li>
+        )}
         <li>
           <b>YouTube (Google):</b> Lagoon Radio plays music through YouTube&apos;s privacy-enhanced
           player. Nothing is loaded from YouTube until you press play. After that, Google receives
@@ -253,11 +261,24 @@ function Terms() {
         Posts may link to or embed other sites. We do not control or endorse them and are not
         responsible for them.
       </p>
-      {DONATE && (
+      {(DONATE || BITCOIN) && (
         <p>
-          Donations are voluntary gifts to the person who runs the site. They are paid through{' '}
-          {DONATE.host} under its terms, buy no goods, perks, rank or special treatment, and do not
-          change these terms. Refunds, if any, follow that platform&apos;s rules.
+          Donations are voluntary gifts to the person who runs the site. They buy no goods, perks,
+          rank or special treatment, and do not change these terms.
+          {DONATE && (
+            <>
+              {' '}
+              Donations through {DONATE.host} follow its terms, and refunds, if any, follow its
+              rules.
+            </>
+          )}
+          {BITCOIN && (
+            <>
+              {' '}
+              Bitcoin payments cannot be reversed, so we cannot refund one sent by mistake or to a
+              wrong address. Check the address in your wallet before you send.
+            </>
+          )}
         </p>
       )}
       <h3>8. The service as is</h3>

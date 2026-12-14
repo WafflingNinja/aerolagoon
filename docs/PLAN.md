@@ -56,4 +56,5 @@ Read-only assessment of the live site. Checked against both projects through the
 ## Donations (December 2026)
 
 - [x] Optional donations to the site's operator through any external platform, switched on by `VITE_DONATE_URL` (see `docs/SETUP.md`). Footer link, closable sidebar panel, and Privacy Policy and Terms paragraphs that appear only when it is set. Donating unlocks nothing.
-- [ ] Owner: choose a platform and set the `VITE_DONATE_URL` repository variable, then run the Pages workflow on `main`.
+- [x] Bitcoin: `VITE_BITCOIN_ADDRESS` shows a receiving address with Copy and Open in wallet buttons, and legal text that Bitcoin payments are public and cannot be reversed.
+- [ ] Owner: set `VITE_DONATE_URL` and/or `VITE_BITCOIN_ADDRESS` as repository variables, then run the Pages workflow on `main`.
