@@ -6,5 +6,5 @@ export const operator = {
 }
 // Bump this whenever the Terms or Privacy Policy change in a way members must accept.
 export const LEGAL_VERSION = '2026-12-13'
-export const LEGAL_DATE = 'December 13, 2026'
+export const LEGAL_DATE = 'December 14, 2026'
 export const MIN_AGE = 16

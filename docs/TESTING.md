@@ -9,7 +9,7 @@ Run against `aerolagoon-test` only.
 - `npm run test:unit`: unit tests, including the minigame rules (a perfect simulated player must stay under the database score limits), the look settings and profile rendering.
 - `npm run lint`: Prettier.
 - `npm run perf` and `npm run play` against `npx vite preview` with a placeholder Supabase URL: performance numbers and a scripted play-through of every game, both with the fake backend in `scripts/mock-supabase.mjs`. See `docs/PERFORMANCE.md`.
-- Database functions without a project: start a throwaway local Postgres, apply `tests/sql/local-prelude.sql`, then every migration (skip the `create extension pg_cron` line), then run `tests/sql/customization_and_games.sql` and `tests/sql/hardening.sql` and compare each error with the comment on its line.
+- Database functions without a project: start a throwaway local Postgres, apply `tests/sql/local-prelude.sql`, then every migration (skip the `create extension pg_cron` line), then run `tests/sql/customization_and_games.sql` and `tests/sql/hardening.sql` and `tests/sql/login_throttle.sql` and compare each error with the comment on its line.
 
 ## Must pass
 - Register, duplicate username and email rejected, login, wrong password, logout.

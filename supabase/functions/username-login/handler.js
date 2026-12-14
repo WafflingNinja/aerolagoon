@@ -9,7 +9,8 @@ export function handler(url, secret, key, origins = []) {
   return async (req) => {
     const origin = req.headers.get('Origin'),
       cors = origins.includes(origin) ? { ...base, 'Access-Control-Allow-Origin': origin } : base,
-      denied = () => Response.json({ error: 'Invalid login' }, { status: 401, headers: cors })
+      denied = () => Response.json({ error: 'Invalid login' }, { status: 401, headers: cors }),
+      busy = () => Response.json({ error: 'Too many attempts' }, { status: 429, headers: cors })
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
     try {
       if (req.method !== 'POST') return denied()
@@ -22,15 +23,20 @@ export function handler(url, secret, key, origins = []) {
         (captcha !== undefined && (typeof captcha !== 'string' || captcha.length > 4096))
       )
         return denied()
-      const response = await fetch(`${url}/rest/v1/rpc/login_email`, {
+      // login_gate records the attempt and answers 429 after too many for this username or
+      // address (see 20261217000100_login_throttle.sql). Supabase puts the caller's address
+      // first in x-forwarded-for.
+      const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim().slice(0, 64) || null
+      const response = await fetch(`${url}/rest/v1/rpc/login_gate`, {
         method: 'POST',
         headers: {
           apikey: secret,
           'Content-Type': 'application/json',
           ...(secret.startsWith('ey') ? { Authorization: `Bearer ${secret}` } : {}),
         },
-        body: JSON.stringify({ handle: username }),
+        body: JSON.stringify({ handle: username, ip }),
       })
+      if (response.status === 429) return busy()
       if (!response.ok) return denied()
       const email = await response.json()
       const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, {

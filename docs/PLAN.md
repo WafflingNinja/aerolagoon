@@ -39,3 +39,16 @@ Applied to `aerolagoon-test` and live on 13 December 2026.
 - [x] Profiles: banner, colour, mood line, section order, featured game, badges and game scores.
 - [x] Lagoon Arcade: Lagoon Glide, Pop Rush, Shell Match and Daily Bloom with leaderboards checked by the database, achievements and secrets.
 - [ ] Apply `20261215000100_customization_and_games.sql` to `aerolagoon-test`, run `tests/games-db.test.js`, then apply it to live (needs the owner's approval). Until then the site works, but leaderboards say they are unavailable, looks are kept on the device only and profile decorations cannot be saved.
+
+## Second outside review (14 December 2026)
+
+Read-only assessment of the live site. Checked against both projects through the Management API: neither has `20261216000100_hardening.sql` applied, live runs `username-login` version 2 (before the origin allowlist), and the live Pages build predates the image fix. Most findings are that deployment gap.
+
+- [x] Login throttle: `public.login_gate()` (`20261217000100_login_throttle.sql`) limits username logins per username and per address; the function answers 429 and the form says to wait. Checked on a local Postgres with `tests/sql/login_throttle.sql`.
+- [x] Clickjacking: the app will not start inside a frame.
+- [x] Privacy policy: external images are links now, login attempts are kept one day, Cloudflare Turnstile is listed.
+- Password policy: already enforced by Auth on live (10 characters, mixed case, digit). No change.
+- Score plausibility and "remember me" storage: accepted as documented trade-offs.
+- [ ] Deploy (needs the owner's approval): apply `20261216000100` and `20261217000100` to `aerolagoon-test`, run the SQL checks, apply to live, then deploy `username-login`, then run the Pages workflow on `main`. Confirm that an evil-origin preflight gets no `Access-Control-Allow-Origin`.
+- [ ] Owner settings: turn on email confirmation after setting up custom SMTP, and add the Turnstile key (`docs/SETUP.md`).
+- [ ] Realtime: confirm on `aerolagoon-test` with two members and a guest socket that private messages and notifications reach only their members.
