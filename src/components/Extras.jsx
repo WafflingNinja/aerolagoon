@@ -11,6 +11,7 @@ import { banStatus } from '../lib/bans'
 import { bubbleCount, THEME_LABELS } from '../lib/look'
 import { watchOffscreen } from '../lib/ambient'
 import { popped } from '../lib/achievements'
+import { to } from '../router'
 const Customize = React.lazy(() => import('./Customize'))
 export function Options() {
   const { me, theme, sound, refresh, setLook } = useApp(),
@@ -151,10 +152,10 @@ export function Footer() {
     <footer ref={ref}>
       <div className="row">
         <b>© {new Date().getFullYear()} AeroLagoon</b>
-        <a href="#home">Home</a>
-        <a href="#forums">Forums</a>
-        <a href="#games">Games</a>
-        <a href="#members">Members</a>
+        <a href={to('home')}>Home</a>
+        <a href={to('forums')}>Forums</a>
+        <a href={to('games')}>Games</a>
+        <a href={to('members')}>Members</a>
         <span className="spacer" />
         <Stats />
         <span>{THEME_LABELS[theme] || theme}</span>
@@ -167,7 +168,7 @@ export function Footer() {
       </div>
       <nav className="legal" aria-label="Legal">
         {LINKS.map(([id, label]) => (
-          <a key={id} href={'#' + id}>
+          <a key={id} href={to('#' + id)}>
             {label}
           </a>
         ))}
@@ -190,7 +191,7 @@ export function Problem({ code }) {
   return (
     <Panel title={code === 'offline' ? 'Connection lost' : 'Error ' + code} icon="drop">
       <Empty>
-        {text[code]} <a href="#home">Go home</a>{' '}
+        {text[code]} <a href={to('home')}>Go home</a>{' '}
         <button className="gel" onClick={() => location.reload()}>
           Retry
         </button>
@@ -227,10 +228,10 @@ export function GuestBar({ route }) {
     <aside className="guest-bar" aria-label="Guest welcome">
       <Art name="dolphin" size={26} />
       <p>
-        You are reading AeroLagoon as a guest. <a href="#home">See what it is about</a>, or join for
-        free to post and reply.
+        You are reading AeroLagoon as a guest. <a href={to('home')}>See what it is about</a>, or
+        join for free to post and reply.
       </p>
-      <a className="gel lime" href="#register">
+      <a className="gel lime" href={to('register')}>
         Join
       </a>
       <button

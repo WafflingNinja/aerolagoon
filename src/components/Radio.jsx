@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Play, Pause, SkipBack, SkipForward, Volume1 } from 'lucide-react'
 import { Art } from '../assets/svg/Art'
 import { VIDEO, TRACKS, trackAt, clock } from '../lib/playlist'
+import { to } from '../router'
 // The privacy-enhanced YouTube host. Nothing loads from it until a visitor presses play.
 const YOUTUBE = 'https://www.youtube-nocookie.com'
 function saved() {
@@ -184,7 +185,7 @@ export function Radio() {
         </details>
         <p className="fine">
           Plays from YouTube, which may set cookies once you press play.{' '}
-          <a href="#cookies">Details</a>
+          <a href={to('cookies')}>Details</a>
         </p>
       </div>
     </section>

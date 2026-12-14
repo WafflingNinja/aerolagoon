@@ -2,7 +2,8 @@ import { db, get } from './client'
 import { passwordProblem, USERNAME, RESERVED } from '../lib/validate'
 import { captchaToken, resetCaptcha } from '../lib/captcha'
 import { LEGAL_VERSION, MIN_AGE } from '../legal/operator'
-const home = () => location.origin + location.pathname
+// Email links return to the home page, the one address the Auth settings allow.
+const home = () => location.origin + import.meta.env.BASE_URL
 // Set after a successful sign-in in this tab, so the app can greet the member once.
 let welcome = false
 export const takeWelcome = () => {

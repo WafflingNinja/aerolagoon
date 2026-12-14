@@ -1,3 +1,4 @@
+import { to, go } from '../router'
 import React, { useEffect, useState } from 'react'
 import { discussions, thread, rpc } from '../api/forum'
 import {
@@ -37,7 +38,7 @@ function BoardEmpty({ name, board, me, start }) {
   if (!board)
     return (
       <Empty>
-        No threads yet. <a href="#forums">Pick a board and start the first one</a>
+        No threads yet. <a href={to('forums')}>Pick a board and start the first one</a>
       </Empty>
     )
   if (board.staff_only)
@@ -51,7 +52,7 @@ function BoardEmpty({ name, board, me, start }) {
           + Start a thread
         </button>
       ) : (
-        <a className="gel lime" href="#register">
+        <a className="gel lime" href={to('register')}>
           Join to start it
         </a>
       )}
@@ -78,13 +79,13 @@ export function Board() {
   return (
     <Panel title={title} icon={board?.icon}>
       <div className="row">
-        <a href="#forums">‹ Forums</a>
+        <a href={to('forums')}>‹ Forums</a>
         {board && (
           <>
             <span className="spacer" />
             {!me ? (
               <span>
-                <a href="#register">Join</a> or <a href="#login">log in</a> to post
+                <a href={to('register')}>Join</a> or <a href={to('login')}>log in</a> to post
               </span>
             ) : board.staff_only && me.role === 'member' ? (
               'Staff announcements'
@@ -102,7 +103,7 @@ export function Board() {
           label="Create thread"
           submit={async (data) => {
             const tid = await rpc('new_thread', { ...data, board: id })
-            location.hash = 'thread/' + tid
+            go('thread/' + tid)
           }}
         />
       )}
@@ -130,7 +131,7 @@ export function Board() {
                   NEW!
                 </span>
               )}{' '}
-              <a href={'#thread/' + t.id}>{t.title}</a>
+              <a href={to('#thread/' + t.id)}>{t.title}</a>
               <small>
                 <Name name={t.username} role={t.author_role} /> · {when(t.last_post_at)} · {t.board}
               </small>
@@ -166,7 +167,7 @@ function Post({ p, t, quote }) {
         <span className="spacer" />
         <Report kind="post" id={p.id} />
         {!p.op && staff(me) && <Mod action="delete post" id={p.id} />}
-        <a href={'#post/' + p.id}>
+        <a href={to('#post/' + p.id)}>
           <small>
             {when(p.created_at)}
             {p.edited_at ? ' · edited' : ''}
@@ -227,8 +228,8 @@ function Post({ p, t, quote }) {
                   run={async () => {
                     if (confirm(`Delete this ${p.op ? 'whole thread' : 'post'}?`)) {
                       await rpc('change_post', { pid: p.id })
-                      if (p.op) location.hash = 'board/' + t.board_id
-                      else if (location.hash === '#post/' + p.id) location.hash = 'thread/' + t.id
+                      if (p.op) go('board/' + t.board_id)
+                      else if (location.pathname === to('#post/' + p.id)) go('thread/' + t.id)
                     }
                   }}
                 >
@@ -254,19 +255,23 @@ export function Thread() {
   useEffect(() => {
     if (state.data && name === 'post') document.getElementById('entry' + id)?.scrollIntoView()
   }, [!!state.data])
+  const title = state.data?.discussion?.title
+  useEffect(() => {
+    if (title) document.title = `${title} • AeroLagoon`
+  }, [title])
   if (!state.data)
     return state.loading || state.error ? (
       <Feedback state={state} />
     ) : (
       <Empty>
-        This discussion is unavailable. <a href="#forums">Back to forums</a>
+        This discussion is unavailable. <a href={to('forums')}>Back to forums</a>
       </Empty>
     )
   const { discussion: t, posts, page } = state.data
   return (
     <Panel title={t.title}>
       <div className="row">
-        <a href={'#board/' + t.board_id}>‹ {t.board}</a>
+        <a href={to('#board/' + t.board_id)}>‹ {t.board}</a>
         <small>
           {t.views} {t.views === 1 ? 'view' : 'views'} · {t.replies}{' '}
           {t.replies === 1 ? 'reply' : 'replies'}
@@ -313,16 +318,16 @@ export function Thread() {
                 quoted: quote?.id,
               })
               set(null)
-              location.hash = 'post/' + pid
+              go('post/' + pid)
             }}
           />
         </div>
       ) : (
         <p>
-          <a className="gel lime" href="#register">
+          <a className="gel lime" href={to('register')}>
             Join to reply
           </a>{' '}
-          Already a member? <a href="#login">Log in</a>
+          Already a member? <a href={to('login')}>Log in</a>
         </p>
       )}
     </Panel>
@@ -348,7 +353,7 @@ export function Search() {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          location.hash = 'search/' + new URLSearchParams(new FormData(e.currentTarget))
+          go('search/' + new URLSearchParams(new FormData(e.currentTarget)))
         }}
       >
         <label>
@@ -373,7 +378,7 @@ export function Search() {
         ) : (
           state.data.slice(0, 15).map((h) => (
             <article key={h.target}>
-              <a href={'#' + h.target}>
+              <a href={to('#' + h.target)}>
                 <Highlight text={h.label} term={term} />
               </a>
               <p>

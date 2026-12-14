@@ -1,5 +1,6 @@
 import { db, get } from './client'
 import { rpc, slice } from './forum'
+import { go } from '../router'
 export function connect(uid, receive) {
   let joined = false,
     disposed = false
@@ -120,5 +121,5 @@ export async function send({ username, content }) {
   )
   if (!user) throw Error('Member not found.')
   const id = await rpc('send_message', { recipient: user.id, content })
-  location.hash = 'messages/' + id
+  go('messages/' + id)
 }

@@ -6,6 +6,7 @@ import { localBests, recordLocal } from '../games/scores'
 import { startRound, submitRound, leaderboard } from '../api/games'
 import { ACHIEVEMENTS, unlockedIds, checkScores } from '../lib/achievements'
 import '../styles/games.css'
+import { to } from '../router'
 
 // Each game is its own download, fetched only when someone opens it.
 const GAMES = {
@@ -42,7 +43,7 @@ function Leaderboard({ game, version }) {
           {rows.map((r) => (
             <li key={r.user_id} className={r.user_id === me?.id ? 'mine' : ''}>
               <Art name={r.avatar} size={24} />
-              <a href={'#member/' + r.user_id}>{r.username}</a>
+              <a href={to('#member/' + r.user_id)}>{r.username}</a>
               <RoleBadge role={r.role} />
               <b>{r.score.toLocaleString()}</b>
             </li>
@@ -93,7 +94,7 @@ function Play({ game }) {
     <div className="game-page">
       <Panel title={info.name} icon={info.icon} className="game-panel">
         <div className="row">
-          <a href="#games">‹ All games</a>
+          <a href={to('games')}>‹ All games</a>
           <span className="spacer" />
           <small>Your best: {best ? best.toLocaleString() : 'none yet'}</small>
         </div>
@@ -124,7 +125,7 @@ function Hub() {
           {GAME_IDS.map((id) => {
             const g = GAME_INFO[id]
             return (
-              <a key={id} className={'cabinet c-' + id} href={'#game/' + id}>
+              <a key={id} className={'cabinet c-' + id} href={to('#game/' + id)}>
                 <span className="screen" aria-hidden="true">
                   <Art name={g.icon} size={64} />
                 </span>

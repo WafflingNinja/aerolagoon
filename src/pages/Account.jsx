@@ -1,3 +1,4 @@
+import { to, go } from '../router'
 import React, { useState } from 'react'
 import { members, authenticate, saveProfile, requestReset, setNewPassword } from '../api/auth'
 import { PASSWORD_HELP } from '../lib/validate'
@@ -29,7 +30,7 @@ export function Auth({ register, gate }) {
     return (
       <Panel title="Already logged in" icon="buddy">
         <p>
-          You are logged in as <b>{me.username}</b>. <a href="#home">Go to the home page</a>
+          You are logged in as <b>{me.username}</b>. <a href={to('home')}>Go to the home page</a>
         </p>
       </Panel>
     )
@@ -40,7 +41,7 @@ export function Auth({ register, gate }) {
         label={register ? 'Register' : 'Log in'}
         submit={(data) => authenticate(data, register)}
         after={() => {
-          if (!gate) location.hash = 'home'
+          if (!gate) go('home')
         }}
       >
         <label>
@@ -90,15 +91,15 @@ export function Auth({ register, gate }) {
             </label>
             <label>
               <input name="terms" type="checkbox" required /> I have read and accept the{' '}
-              <a href="#terms" target="_blank" rel="noopener">
+              <a href={to('terms')} target="_blank" rel="noopener">
                 Terms of Service
               </a>
               , the{' '}
-              <a href="#privacy" target="_blank" rel="noopener">
+              <a href={to('privacy')} target="_blank" rel="noopener">
                 Privacy Policy
               </a>{' '}
               and the{' '}
-              <a href="#rules" target="_blank" rel="noopener">
+              <a href={to('rules')} target="_blank" rel="noopener">
                 Community Rules
               </a>
               .
@@ -111,13 +112,13 @@ export function Auth({ register, gate }) {
         <Captcha />
       </Form>
       <p>
-        <a href={register ? '#login' : '#register'}>
+        <a href={to(register ? 'login' : 'register')}>
           {register ? 'Already registered? Log in' : 'Create an account'}
         </a>
         {!register && (
           <>
             {' · '}
-            <a href="#forgot">Forgot your password?</a>
+            <a href={to('forgot')}>Forgot your password?</a>
           </>
         )}
       </p>
@@ -135,7 +136,7 @@ export function Forgot() {
         </label>
         <Captcha />
       </Form>
-      <a href="#login">Back to log in</a>
+      <a href={to('login')}>Back to log in</a>
     </Panel>
   )
 }
@@ -145,13 +146,14 @@ export function Reset() {
     return (
       <Panel title="Choose a new password" icon="buddy">
         <p>
-          This reset link has expired or was already used. <a href="#forgot">Request a new one</a>
+          This reset link has expired or was already used.{' '}
+          <a href={to('forgot')}>Request a new one</a>
         </p>
       </Panel>
     )
   return (
     <Panel title="Choose a new password" icon="buddy">
-      <Form label="Change password" submit={setNewPassword} after={() => (location.hash = 'home')}>
+      <Form label="Change password" submit={setNewPassword} after={() => go('home')}>
         <label>
           New password
           <input
@@ -234,7 +236,7 @@ function Activity({ user }) {
       <h3>Recent activity</h3>
       {state.data?.map((p) => (
         <p key={p.id}>
-          {p.op ? 'Started' : 'Replied to'} <a href={'#post/' + p.id}>{p.title}</a>
+          {p.op ? 'Started' : 'Replied to'} <a href={to('#post/' + p.id)}>{p.title}</a>
         </p>
       ))}
     </>
@@ -295,7 +297,7 @@ function Profile({ u }) {
       <div className="row profile-tools">
         <MemberTools u={u} />
         {me && u.id !== me.id && !system && (
-          <a href={'#compose/' + u.username} className="gel">
+          <a href={to('#compose/' + u.username)} className="gel">
             Send message
           </a>
         )}

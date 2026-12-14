@@ -3,6 +3,7 @@ import { watchOffscreen } from '../lib/ambient'
 import { Art } from '../assets/svg/Art'
 import { splitEmoticons } from '../lib/emoticons'
 import { useApp } from './ui'
+import { to } from '../router'
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const mouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches
 const lively = () => ['normal', 'high'].includes(document.documentElement.dataset.fx)
@@ -112,7 +113,7 @@ export function Ticker() {
     <ul aria-hidden={copy || undefined}>
       {items.map((t) => (
         <li key={t.id}>
-          <a href={'#thread/' + t.id} tabIndex={copy ? -1 : undefined}>
+          <a href={to('#thread/' + t.id)} tabIndex={copy ? -1 : undefined}>
             {t.title}
           </a>
         </li>
@@ -121,7 +122,7 @@ export function Ticker() {
   )
   return (
     <section className="ticker" aria-label="Latest discussions" ref={ref}>
-      <a className="ticker-label" href="#latest">
+      <a className="ticker-label" href={to('latest')}>
         <Art name="star" size={20} />
         <span>Fresh in the lagoon</span>
       </a>
@@ -139,7 +140,7 @@ export function Ticker() {
 export function Badges() {
   return (
     <div className="badges">
-      <a className="b88 b-blue" href="#privacy" title="Read the privacy policy">
+      <a className="b88 b-blue" href={to('privacy')} title="Read the privacy policy">
         <i>
           <Art name="heart" size={18} />
         </i>

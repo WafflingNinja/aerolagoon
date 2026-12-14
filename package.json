@@ -7,7 +7,7 @@
     "dev:test": "LAGOON_LOCAL_AUTH=1 vite --host 127.0.0.1 --port 5174 --strictPort",
     "browser:test": "node scripts/browser.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run --no-file-parallelism",
     "migrate:test": "node scripts/test-project.mjs migrate",

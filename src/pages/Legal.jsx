@@ -2,13 +2,14 @@ import React from 'react'
 import { Panel } from '../components/ui'
 import { operator, LEGAL_DATE, MIN_AGE } from '../legal/operator'
 import { PAGES, LINKS } from '../legal/pages'
+import { to } from '../router'
 export { PAGES, LINKS }
 function Contact() {
   return operator.email ? (
     <a href={'mailto:' + operator.email}>{operator.email}</a>
   ) : (
     <>
-      a private message to an administrator through <a href="#compose">Lagoon Messenger</a>
+      a private message to an administrator through <a href={to('compose')}>Lagoon Messenger</a>
     </>
   )
 }
@@ -190,8 +191,8 @@ function Terms() {
       <p>
         These terms are an agreement between you and <Who />, who runs AeroLagoon (“we”, “us”). By
         creating an account or using the site you accept them, together with the{' '}
-        <a href="#privacy">Privacy Policy</a> and the <a href="#rules">Community Rules</a>. If you
-        do not agree, do not use the site.
+        <a href={to('privacy')}>Privacy Policy</a> and the <a href={to('rules')}>Community Rules</a>
+        . If you do not agree, do not use the site.
       </p>
       <h3>1. Who may use the site</h3>
       <p>
@@ -215,7 +216,7 @@ function Terms() {
       </p>
       <h3>4. Rules and moderation</h3>
       <p>
-        You must follow the <a href="#rules">Community Rules</a>. Staff may edit, move, lock or
+        You must follow the <a href={to('rules')}>Community Rules</a>. Staff may edit, move, lock or
         remove content, warn members, and suspend or ban accounts at their discretion, with or
         without notice, particularly for rule breaches, legal risk or harm to others. If you think a
         decision is wrong, contact <Contact />.
@@ -235,7 +236,7 @@ function Terms() {
       <h3>6. Copyright</h3>
       <p>
         We respond to valid notices of copyright infringement and may remove content and close the
-        accounts of repeat infringers. See <a href="#copyright">Copyright notices</a>.
+        accounts of repeat infringers. See <a href={to('copyright')}>Copyright notices</a>.
       </p>
       <h3>7. Third-party links and content</h3>
       <p>
@@ -267,9 +268,9 @@ function Terms() {
       <h3>11. Ending your account</h3>
       <p>
         You may stop using the site at any time and may ask us to delete your account (see the{' '}
-        <a href="#privacy">Privacy Policy</a>). We may end your access as described above. Sections
-        that by their nature should continue after that, such as sections 3, 8, 9 and 10, will
-        continue.
+        <a href={to('privacy')}>Privacy Policy</a>). We may end your access as described above.
+        Sections that by their nature should continue after that, such as sections 3, 8, 9 and 10,
+        will continue.
       </p>
       <h3>12. Changes to these terms</h3>
       <p>
@@ -443,7 +444,7 @@ function Cookies() {
         . If you never press play, YouTube is not contacted.
       </p>
       <p>
-        More about how we use data is in the <a href="#privacy">Privacy Policy</a>.
+        More about how we use data is in the <a href={to('privacy')}>Privacy Policy</a>.
       </p>
     </>
   )
@@ -500,7 +501,7 @@ export function Legal({ name }) {
         {LINKS.filter(([id]) => id !== name).map(([id, label], i) => (
           <React.Fragment key={id}>
             {i > 0 && ' · '}
-            <a href={'#' + id}>{label}</a>
+            <a href={to('#' + id)}>{label}</a>
           </React.Fragment>
         ))}
       </p>
