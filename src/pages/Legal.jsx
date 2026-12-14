@@ -3,6 +3,7 @@ import { Panel } from '../components/ui'
 import { operator, LEGAL_DATE, MIN_AGE } from '../legal/operator'
 import { PAGES, LINKS } from '../legal/pages'
 import { to } from '../router'
+import { DONATE } from '../lib/donate'
 export { PAGES, LINKS }
 function Contact() {
   return operator.email ? (
@@ -121,6 +122,15 @@ function Privacy() {
           using the sign-up, log-in and password reset forms. Cloudflare receives your IP address
           and browser details when one of those forms loads.
         </li>
+        {DONATE && (
+          <li>
+            <b>{DONATE.host}</b> handles donations, which are optional. Nothing is loaded from it
+            unless you open the donation link. If you donate, you give your payment details to that
+            platform under its own privacy policy, not to us. We may receive the name, email
+            address, amount and message the platform passes on, and use them only to keep records of
+            donations and to thank you.
+          </li>
+        )}
         <li>
           <b>YouTube (Google):</b> Lagoon Radio plays music through YouTube&apos;s privacy-enhanced
           player. Nothing is loaded from YouTube until you press play. After that, Google receives
@@ -243,6 +253,13 @@ function Terms() {
         Posts may link to or embed other sites. We do not control or endorse them and are not
         responsible for them.
       </p>
+      {DONATE && (
+        <p>
+          Donations are voluntary gifts to the person who runs the site. They are paid through{' '}
+          {DONATE.host} under its terms, buy no goods, perks, rank or special treatment, and do not
+          change these terms. Refunds, if any, follow that platform&apos;s rules.
+        </p>
+      )}
       <h3>8. The service as is</h3>
       <p>
         AeroLagoon is a community project provided “as is” and “as available”. We do not promise it

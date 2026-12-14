@@ -39,3 +39,10 @@ The live project accepts sign-ups without confirming the email address (Authenti
 2. In GitHub, Settings, Secrets and variables, Actions, Variables: add `VITE_TURNSTILE_SITE_KEY` with the site key. The site key is public by design. Rebuild the site.
 3. Only after that build is live: in Supabase, Authentication, Attack Protection, turn on CAPTCHA protection, choose Turnstile and paste the secret key. Turning it on earlier blocks every sign-up and log-in, because the old site sends no token.
 4. Redeploy the `username-login` Edge Function from this repository, so username log-ins pass the token on.
+
+## Donations (optional)
+
+1. Make a page on a donation platform, such as Ko-fi, Buy Me a Coffee, Liberapay, PayPal.me or GitHub Sponsors.
+2. In GitHub, Settings, Secrets and variables, Actions, Variables: add `VITE_DONATE_URL` with that page's full `https://` address. For local builds put it in `.env.local`. Rebuild the site.
+
+The site then shows a "Support AeroLagoon" link in the footer, a closable "Support the lagoon" panel at the bottom of the right sidebar, and a donation paragraph in the Privacy Policy and Terms naming the platform. Without the variable, or with an address that is not `https://`, none of these appear. Payment happens on the platform; the site never handles card or bank details. Donations in some countries count as taxable income: check your local rules.

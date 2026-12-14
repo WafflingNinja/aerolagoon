@@ -5,6 +5,22 @@ import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
 import { enough, shownStats } from '../lib/activity'
 import { to } from '../router'
+import { DONATE } from '../lib/donate'
+// Optional and low-key: last in the sidebar, can be closed, and donating unlocks nothing.
+function Support() {
+  if (!DONATE) return null
+  return (
+    <Panel title="Support the lagoon" icon="heart" dismiss>
+      <p className="notice">
+        AeroLagoon has no ads and no tracking. If you enjoy it, you can chip in toward running it.
+        Completely optional: donors get no perks, and nothing changes for anyone who does not.
+      </p>
+      <a className="gel lime donate" href={DONATE.url} target="_blank" rel="noopener noreferrer">
+        Donate on {DONATE.host}
+      </a>
+    </Panel>
+  )
+}
 // Real totals only. A number too small to be worth showing is left out, not rounded up.
 export function Stats() {
   const { widgets: w } = useApp(),
@@ -103,6 +119,7 @@ export function Right() {
       <aside className="right">
         <Radio />
         <Shoutbox />
+        <Support />
       </aside>
     )
   return (
@@ -152,6 +169,7 @@ export function Right() {
           ))}
         </Panel>
       )}
+      <Support />
     </aside>
   )
 }

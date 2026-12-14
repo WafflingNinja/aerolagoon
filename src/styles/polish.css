@@ -794,3 +794,14 @@ footer .legal {
     flex-basis: calc(100% - 40px);
   }
 }
+footer a.donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.panel a.donate {
+  display: block;
+  margin: 8px auto 4px;
+  text-align: center;
+  width: fit-content;
+}
