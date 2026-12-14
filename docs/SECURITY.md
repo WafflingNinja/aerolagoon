@@ -11,7 +11,10 @@ The browser is hostile. Every rule below is enforced in the database.
 - Private messages: readable only by conversation members. Test with a third account.
 - Rate limits by trigger: posts, threads, shouts, messages, reports.
 - Length limits as CHECK constraints.
-- Markdown: raw HTML off, DOMPurify on output, links and images limited to http(s).
+- Markdown: raw HTML off, DOMPurify on output, links limited to http(s) and this site's own routes. Images from other sites are shown as links and never loaded on their own, so a post cannot carry a tracking pixel that logs readers' IP addresses. The page's CSP allows images only from the site itself and `data:`.
+- Free text (thread titles, posts, messages, shouts, report reasons) must contain something visible: `internal.has_text()` rejects text made only of white space, zero-width, format or other invisible characters.
+- `public.posts` has no INSERT policy. Members have no INSERT privilege either; replies go through `public.reply()`, which checks locks and deletion.
+- The `username-login` function answers browsers only from the origins in its `ALLOWED_ORIGINS` secret (comma-separated). Without the secret, it allows the live site and the local dev servers.
 - CSP meta tag restricting scripts to self and connections to the Supabase project.
 - Before every push, search the diff and build output for `service_role`.
 - Bots run as pg_cron jobs inside the database, never through the API, and a trigger caps their posts. The service role alone may call `run_bot`. Staff and bot accounts cannot sign in or receive messages, and signed-in requests cannot change their roles. See `docs/BOTS.md`.

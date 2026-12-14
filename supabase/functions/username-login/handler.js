@@ -1,11 +1,15 @@
-export function handler(url, secret, key) {
-  const cors = {
-    'Access-Control-Allow-Origin': '*',
+// origins: the web pages allowed to call this function from a browser. Any other page gets no
+// Access-Control-Allow-Origin header, so the browser keeps the response from it.
+export function handler(url, secret, key, origins = []) {
+  const base = {
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Cache-Control': 'no-store',
+    Vary: 'Origin',
   }
-  const denied = () => Response.json({ error: 'Invalid login' }, { status: 401, headers: cors })
   return async (req) => {
+    const origin = req.headers.get('Origin'),
+      cors = origins.includes(origin) ? { ...base, 'Access-Control-Allow-Origin': origin } : base,
+      denied = () => Response.json({ error: 'Invalid login' }, { status: 401, headers: cors })
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors })
     try {
       if (req.method !== 'POST') return denied()

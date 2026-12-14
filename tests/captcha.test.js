@@ -27,3 +27,13 @@ it('passes the CAPTCHA token from username login on to Auth', async () => {
   expect(calls[3].body.gotrue_meta_security).toBe(undefined)
   expect((await call({ username: 'Grace', password: 'pw', captcha: 42 })).status).toBe(401)
 })
+it('lets only the listed site origins read login responses in a browser', async () => {
+  const login = handler('https://x.supabase.co', 's', 'k', ['https://wafflingninja.github.io'])
+  const preflight = (origin) =>
+    login(new Request('http://localhost', { method: 'OPTIONS', headers: { Origin: origin } }))
+  const good = await preflight('https://wafflingninja.github.io')
+  expect(good.headers.get('Access-Control-Allow-Origin')).toBe('https://wafflingninja.github.io')
+  const bad = await preflight('https://evil.example')
+  expect(bad.headers.get('Access-Control-Allow-Origin')).toBe(null)
+  expect(bad.headers.get('Vary')).toBe('Origin')
+})

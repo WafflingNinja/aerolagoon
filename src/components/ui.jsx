@@ -210,7 +210,9 @@ export function Form({ submit, children, label = 'Save', after, className = '' }
               ? err.message
               : err.code === 'P0001'
                 ? err.message
-                : 'Unable to save. Check your permissions and input.',
+                : err.code === '23514'
+                  ? 'That text is blank or too long. Check what you wrote and try again.'
+                  : 'Unable to save. Check your permissions and input.',
           )
         } finally {
           set(false)

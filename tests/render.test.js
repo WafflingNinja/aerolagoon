@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { it, expect } from 'vitest'
 import { markdown } from '../src/lib/markdown'
-it('renders raw HTML as text and only accepts absolute web links and images', () => {
+it('renders raw HTML as text and only accepts absolute web links', () => {
   const div = document.createElement('div')
   div.innerHTML = markdown(
     '<script>alert(1)</script><img src=x onerror=alert(1)>\n[go](javascript:alert(1)) ![bad](data:text/html,abc) [local](//bad) [ok](https://example.org/)',
@@ -18,5 +18,16 @@ it('keeps links to pages of this site and drops other fragments', () => {
   expect([...div.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
     '#board/3',
     '#rules',
+  ])
+})
+it('shows outside images as links so they are never loaded automatically', () => {
+  const div = document.createElement('div')
+  div.innerHTML = markdown(
+    '![a "cat"](https://example.org/pixel.gif) ![](https://example.org/x.png)',
+  )
+  expect(div.querySelectorAll('img')).toHaveLength(0)
+  expect([...div.querySelectorAll('a')].map((a) => [a.href, a.textContent])).toEqual([
+    ['https://example.org/pixel.gif', 'Image: a "cat"'],
+    ['https://example.org/x.png', 'Image: picture'],
   ])
 })
