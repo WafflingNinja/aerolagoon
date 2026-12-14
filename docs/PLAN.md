@@ -31,3 +31,11 @@ Applied to `aerolagoon-test` and live on 13 December 2026.
 
 - [x] Timed bans with a message: moderators choose a length (1 hour to 30 days, permanent, or a chosen date) and write a message the member sees on every page while banned. Bans that run out are removed every five minutes by pg_cron. Applied to `aerolagoon-test` and live on 14 December 2026.
 - [x] CAPTCHA: Cloudflare Turnstile on sign-up, log-in and password reset, switched on by the `VITE_TURNSTILE_SITE_KEY` variable (see `docs/SETUP.md`). The `username-login` function passes the token on to Auth.
+
+## Speed, Customize and the arcade (December 2026)
+
+- [x] Lag measured and fixed: live backdrop blur and never-ending ambient animation were the causes. Before and after numbers in `docs/PERFORMANCE.md`.
+- [x] Customize: themes (Day, Sunset, Night, Aurora, Mint), accent colours, backgrounds, effects levels including off, text size, density and pointers. Saved on the device and, for members, in their account.
+- [x] Profiles: banner, colour, mood line, section order, featured game, badges and game scores.
+- [x] Lagoon Arcade: Lagoon Glide, Pop Rush, Shell Match and Daily Bloom with leaderboards checked by the database, achievements and secrets.
+- [ ] Apply `20261215000100_customization_and_games.sql` to `aerolagoon-test`, run `tests/games-db.test.js`, then apply it to live (needs the owner's approval). Until then the site works, but leaderboards say they are unavailable, looks are kept on the device only and profile decorations cannot be saved.

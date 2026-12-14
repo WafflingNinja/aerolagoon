@@ -44,3 +44,20 @@ A media player window at the top of the right sidebar. It plays one YouTube comp
 - YouTube's terms require the player to stay visible and at least 200 px tall, so the video area is always shown and the window has no minimise button.
 - The last song and volume are kept in `localStorage` under `lagoon-radio`.
 - To change the music, edit `VIDEO`, `VIDEO_LENGTH` and `TRACKS` in `src/lib/playlist.js`. The times are the chapter starts from YouTube.
+
+## Themes and Customize (`src/lib/look.js`, `src/styles/themes.css`, `src/components/Customize.jsx`)
+The palette button in the header opens Customize. Every choice applies at once and is kept in `localStorage` (`lagoon-look`) and, for members, in their account.
+- Themes: Day lagoon, Sunset, Night swim, Aurora (dark) and Mint spring. Dark themes set `data-tone="dark"`.
+- Accent colour: the theme's own, or aqua, lime, orange, pink, violet, teal, gold and pearl. Window title bars follow it. Gold and pearl unlock with achievements.
+- Background: lagoon scenery, clear sky, aurora glow, retro grid or plain. All still images.
+- Effects: Off, Low, Normal (default) and High. See `docs/PERFORMANCE.md`. Glass never uses live blur.
+- Text size (four steps), density (cozy or compact) and the retro mouse pointers.
+
+## Lagoon Arcade (`src/pages/Games.jsx`, `src/games/`, `src/styles/games.css`)
+Four original games, each a glossy cabinet on the arcade page: Lagoon Glide (steer a dolphin, catch bubbles, dodge jellyfish), Pop Rush (30 seconds of bubbles with combos and urchins), Shell Match (pairs memory) and Daily Bloom (a 5 × 5 lily "lights out" puzzle, the same for everyone each UTC day). Leaderboards for members, personal bests on the device for everyone.
+
+## Achievements and secrets (`src/lib/achievements.js`)
+Eight achievements, shown on the arcade page. Secrets: the arrow-key code (up, up, down, down, left, right, left, right, B, A) sends a fish parade across the screen, saying hello to the home-page dolphin five times makes it hop, and popping 25 background bubbles counts. Score achievements also appear as badges on profiles.
+
+## Profiles (`src/components/Profile.jsx`, `src/styles/profile.css`)
+Members choose a banner (three unlock with game scores), a profile colour, a mood line under their name, which sections show and in what order (About, Badges, Game scores, Activity) and which game to feature.

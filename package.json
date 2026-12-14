@@ -11,7 +11,11 @@
     "preview": "vite preview",
     "test": "vitest run --no-file-parallelism",
     "migrate:test": "node scripts/test-project.mjs migrate",
-    "seed:test": "node scripts/seed.mjs"
+    "seed:test": "node scripts/seed.mjs",
+    "test:unit": "vitest run tests/look.test.js tests/minigames.test.js tests/achievements.test.js tests/profile.test.jsx tests/render.test.js tests/emoticons.test.js tests/activity.test.js tests/bans.test.js tests/captcha.test.js tests/legal.test.jsx tests/accounts.test.js",
+    "lint": "prettier --check \"src/**/*.{js,jsx,css}\" \"scripts/*.mjs\" \"tests/**/*.{js,jsx}\" vite.config.js",
+    "perf": "node scripts/perf.mjs",
+    "play": "node scripts/play.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
