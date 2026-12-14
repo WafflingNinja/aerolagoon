@@ -29,7 +29,9 @@ The eight demo accounts and their conversations are fictional. The numbers in th
 - **Finding your way back.** Search titles, descriptions, posts and usernames. Save a thread privately, follow it for notifications or open your unread discussions. View counts represent distinct signed-in readers.
 - **People and conversations.** Choose an illustrated avatar, write a signature and set a presence status. Post counts determine ranks from Plankton to Sky Whale. Private messages, notifications and the shared shoutbox use Supabase Realtime. Removing a conversation from your own inbox leaves the other person's copy intact.
 - **Community care.** Members can report a thread, post or profile. Staff can review the queue, record notes, move or lock threads, restore removed content and manage bans. Administrators can also manage moderators, boards, categories and the welcome message.
-- **The desktop.** Switch between Day and Sunset, collapse windows or reopen dismissed widgets. Sound starts muted. Motion follows the device's reduced-motion setting. The sky, dolphin, fish, avatars and glass icons are original SVG and CSS artwork.
+- **The desktop.** Open Customize from the palette button to pick one of five themes (Day, Sunset, Night, Aurora and Mint), an accent colour, a background, the text size, the density and how much motion you want, from none to drifting clouds. Collapse windows or reopen dismissed widgets. Sound starts muted. Motion follows the device's reduced-motion setting and pauses while you read. The sky, dolphin, fish, avatars and glass icons are original SVG and CSS artwork.
+- **Lagoon Arcade.** Four small original games: Lagoon Glide, Pop Rush, Shell Match and a Daily Bloom puzzle that is the same for everyone each day. Members' best scores go on leaderboards that the database checks, and on their profile next to the badges they earned. A few secrets around the site unlock achievements and extra colours.
+- **Your profile, your way.** Pick a banner, a profile colour and a mood line, and choose which sections show and in what order.
 
 ## Architecture
 
@@ -101,4 +103,4 @@ For a repository named `aerolagoon`, set the two public Actions variables from t
 GitHub Pages cannot issue an application HttpOnly session cookie or set custom response security headers. Supabase Auth stores the session in browser storage: session storage by default, local storage when you choose **Remember me**. API requests use bearer tokens rather than ambient application cookies. The app uses a CSP meta tag, disables raw Markdown HTML, restricts links and images to HTTP(S), and sanitizes rendered content with DOMPurify. Supabase Auth handles password hashing, email confirmation and authentication limits. A deployed username endpoint is required for username login on static hosting.
 
 ## Documentation
-[Specification](PROMPT.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Deploy](docs/DEPLOY.md)
+[Specification](PROMPT.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Deploy](docs/DEPLOY.md) · [Performance](docs/PERFORMANCE.md)

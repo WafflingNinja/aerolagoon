@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { directory } from './api/client'
 import { useRoute, authCallback } from './router'
 import { AppContext, Feedback } from './components/ui'
 import { Paint, Art } from './assets/svg/Art'
 import { Home } from './pages/Home'
-import { Auth, Forgot, Reset, Members } from './pages/Account'
-import { Legal, PAGES as LEGAL_PAGES } from './pages/Legal'
-import { watchAuth, account, logout, prefs, takeWelcome } from './api/auth'
+import { PAGES as LEGAL_PAGES } from './legal/pages'
+import { watchAuth, account, logout, prefs, takeWelcome, saveLook } from './api/auth'
+import { loadLook, storeLook, applyLook, cleanLook, effectiveEffects } from './lib/look'
+import { watchPause, sampleFrames, tooSlow } from './lib/ambient'
+import { unlock } from './lib/achievements'
 import { Person } from './components/ui'
 import './styles/base.css'
 import './styles/forum.css'
@@ -20,9 +22,11 @@ import './styles/community.css'
 import { Sky, Lagoon } from './assets/svg/Lagoon'
 import { Options, Bubbles, Footer, Problem, Boundary } from './components/Extras'
 import { tone } from './lib/sound'
-import { Menu, Search, Users, MessagesSquare, House } from 'lucide-react'
+import { Menu, Search, Users, MessagesSquare, House, Gamepad2 } from 'lucide-react'
 import './styles/polish.css'
 import './styles/retro.css'
+import './styles/themes.css'
+import './styles/effects.css'
 import { Splash, Trail, Ticker } from './components/Retro'
 import { GuestBar, BanNotice } from './components/Extras'
 const Forum = React.lazy(() =>
@@ -37,6 +41,28 @@ const Forum = React.lazy(() =>
       ),
   })),
 )
+// Pages that most visits never open load on demand, in their own files.
+const accountPages = () => import('./pages/Account')
+const named = (load, name) => React.lazy(() => load().then((m) => ({ default: m[name] })))
+const Auth = named(accountPages, 'Auth'),
+  Forgot = named(accountPages, 'Forgot'),
+  Reset = named(accountPages, 'Reset'),
+  Members = named(accountPages, 'Members')
+const Legal = named(() => import('./pages/Legal'), 'Legal')
+const Games = named(() => import('./pages/Games'), 'Games')
+// Apply the saved look before the first render, so the page never flashes the default theme.
+applyLook(loadLook())
+const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'
+// A short parade of fish across the screen, removed when it finishes.
+function parade() {
+  if (['off', 'low'].includes(document.documentElement.dataset.fx)) return
+  const layer = document.createElement('div')
+  layer.className = 'parade'
+  layer.setAttribute('aria-hidden', 'true')
+  layer.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'
+  document.body.append(layer)
+  setTimeout(() => layer.remove(), 7000)
+}
 function App() {
   const route = useRoute(),
     [categories, set] = useState(),
@@ -78,12 +104,75 @@ function App() {
     [menu, open] = useState(false),
     [notice, toast] = useState(''),
     [online, network] = useState(navigator.onLine)
-  const theme =
-      me?.settings.theme || (localStorage.getItem('guest-theme') === 'Sunset' ? 'Sunset' : 'Day'),
-    sound = me?.settings.sound ?? localStorage.getItem('guest-sound') === 'true'
+  const [look, setLookState] = useState(loadLook),
+    sound = me?.settings.sound ?? localStorage.getItem('guest-sound') === 'true',
+    theme = look.theme,
+    fx = effectiveEffects(look),
+    saveTimer = useRef(0)
+  // A member's saved look replaces the one on this device when they log in.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
+    const saved = me?.settings?.look
+    if (saved && Object.keys(saved).length) {
+      const next = cleanLook(saved)
+      setLookState(next)
+      storeLook(next)
+    } else if (me?.settings?.theme && !localStorage.getItem('lagoon-look'))
+      setLookState((l) => ({ ...l, theme: me.settings.theme }))
+  }, [me?.id])
+  useEffect(() => {
+    applyLook(look)
+  }, [look])
+  // Changes apply at once; members' changes are saved to their account shortly after.
+  const setLook = (patch) => {
+    setLookState((current) => {
+      const next = cleanLook({ ...current, ...patch })
+      storeLook(next)
+      if (me) {
+        clearTimeout(saveTimer.current)
+        saveTimer.current = setTimeout(() => saveLook(next).catch(() => {}), 700)
+      }
+      return next
+    })
+  }
+  useEffect(() => watchPause(), [])
+  // If this device cannot keep up with the ambient effects, lower them once, unless the
+  // person already chose a level.
+  useEffect(() => {
+    if (look.chosen || !['normal', 'high'].includes(fx) || sessionStorage.getItem('lagoon-probe'))
+      return
+    let stop = () => {}
+    const timer = setTimeout(() => {
+      sessionStorage.setItem('lagoon-probe', 'done')
+      stop = sampleFrames(2500, (frames) => {
+        if (!tooSlow(frames)) return
+        setLook({ effects: 'low' })
+        toast('Effects were lowered to keep the lagoon smooth. Change this in Customize.')
+      })
+    }, 3000)
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [])
+  useEffect(() => {
+    const announce = (e) => toast('Achievement unlocked: ' + e.detail.name + '!')
+    let typed = []
+    const secret = (e) => {
+      if (e.target.closest?.('input, textarea, select, [contenteditable]')) return
+      typed = [...typed, e.key].slice(-10)
+      if (typed.join(' ') === KONAMI) {
+        typed = []
+        parade()
+        unlock('explorer')
+      }
+    }
+    addEventListener('lagoon-achievement', announce)
+    addEventListener('keydown', secret)
+    return () => {
+      removeEventListener('lagoon-achievement', announce)
+      removeEventListener('keydown', secret)
+    }
+  }, [])
   useEffect(() => {
     const watch = () => network(navigator.onLine),
       escape = (e) => {
@@ -143,21 +232,28 @@ function App() {
       active = false
     }
   }, [revision, uid])
+  // One stable context value per change, so widgets do not re-render on unrelated updates.
+  const context = useMemo(
+    () => ({
+      categories,
+      me,
+      uid,
+      route,
+      revision,
+      widgets: data,
+      events,
+      theme,
+      sound,
+      look,
+      fx,
+      setLook,
+      toast,
+      refresh: () => bump((x) => x + 1),
+    }),
+    [categories, me, uid, route.hash, revision, data, events, look, fx, sound],
+  )
   return (
-    <AppContext.Provider
-      value={{
-        categories,
-        me,
-        uid,
-        route,
-        revision,
-        widgets: data,
-        events,
-        theme,
-        sound,
-        refresh: () => bump((x) => x + 1),
-      }}
-    >
+    <AppContext.Provider value={context}>
       <Paint />
       <Splash />
       <Trail />
@@ -224,6 +320,9 @@ function App() {
             </a>
             <a href="#members">
               <Users size={17} /> Members
+            </a>
+            <a href="#games">
+              <Gamepad2 size={17} /> Games
             </a>
             <a href="#search">
               <Search size={17} /> Search
@@ -301,50 +400,59 @@ function App() {
           <Left />
           <div className="center" key={route.hash + uid}>
             <Boundary>
-              {!online ? (
-                <Problem code="offline" />
-              ) : error ? (
-                <Problem code="500" />
-              ) : !categories ? (
-                <Feedback state={{ error }} />
-              ) : ['messages', 'compose', 'notifications', 'saved', 'following', 'unread'].includes(
-                  name,
-                ) && !me ? (
-                <Auth gate />
-              ) : ['messages', 'compose', 'notifications'].includes(name) ? (
-                <Community />
-              ) : name === 'login' || name === 'register' ? (
-                <Auth register={name === 'register'} />
-              ) : name === 'forgot' ? (
-                <Forgot />
-              ) : name === 'reset' ? (
-                <Reset />
-              ) : LEGAL_PAGES.includes(name) ? (
-                <Legal name={name} />
-              ) : name === 'admin' ? (
-                <React.Suspense fallback="Opening dashboard…">
-                  <Admin />
-                </React.Suspense>
-              ) : name === 'members' || name === 'member' ? (
-                <Members />
-              ) : [
-                  'search',
-                  'board',
-                  'thread',
-                  'post',
-                  'saved',
-                  'following',
-                  'latest',
-                  'unread',
-                ].includes(name) ? (
-                <React.Suspense fallback={<p>Opening discussion…</p>}>
-                  <Forum name={name} />
-                </React.Suspense>
-              ) : ['home', 'forums'].includes(name) ? (
-                <Home />
-              ) : (
-                <Problem code="404" />
-              )}
+              <React.Suspense fallback={<p role="status">Opening…</p>}>
+                {!online ? (
+                  <Problem code="offline" />
+                ) : error ? (
+                  <Problem code="500" />
+                ) : !categories ? (
+                  <Feedback state={{ error }} />
+                ) : [
+                    'messages',
+                    'compose',
+                    'notifications',
+                    'saved',
+                    'following',
+                    'unread',
+                  ].includes(name) && !me ? (
+                  <Auth gate />
+                ) : ['messages', 'compose', 'notifications'].includes(name) ? (
+                  <Community />
+                ) : name === 'login' || name === 'register' ? (
+                  <Auth register={name === 'register'} />
+                ) : name === 'forgot' ? (
+                  <Forgot />
+                ) : name === 'reset' ? (
+                  <Reset />
+                ) : LEGAL_PAGES.includes(name) ? (
+                  <Legal name={name} />
+                ) : name === 'admin' ? (
+                  <React.Suspense fallback="Opening dashboard…">
+                    <Admin />
+                  </React.Suspense>
+                ) : name === 'members' || name === 'member' ? (
+                  <Members />
+                ) : [
+                    'search',
+                    'board',
+                    'thread',
+                    'post',
+                    'saved',
+                    'following',
+                    'latest',
+                    'unread',
+                  ].includes(name) ? (
+                  <React.Suspense fallback={<p>Opening discussion…</p>}>
+                    <Forum name={name} />
+                  </React.Suspense>
+                ) : ['home', 'forums'].includes(name) ? (
+                  <Home />
+                ) : name === 'games' || name === 'game' ? (
+                  <Games />
+                ) : (
+                  <Problem code="404" />
+                )}
+              </React.Suspense>
             </Boundary>
           </div>
           <Right />

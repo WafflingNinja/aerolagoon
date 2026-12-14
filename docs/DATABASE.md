@@ -17,3 +17,9 @@ Supabase Auth replaces the `users` and `sessions` tables. Emails stay in `auth.u
 - Full-text search: generated `tsvector` columns with GIN indexes, queried through an RPC.
 - Appear Offline: expose presence through a view that hides it from other members.
 - Automatic API grants are off on these projects: every migration must `grant` the needed privileges to `anon` and `authenticated` explicitly (least privilege), along with RLS policies.
+
+## Customization and minigames (`20261215000100_customization_and_games.sql`)
+- `user_settings.look` (jsonb, at most 600 characters): the member's Customize choices. Written only by `save_look()`, which keeps known keys with values from fixed lists and drops everything else. The theme check now allows Day, Sunset, Night, Aurora and Mint.
+- `profile_styles` (one row per member, readable by everyone): banner, accent, mood line (80 characters, control characters removed), section order and featured game. Written only by `edit_profile_style()`. Golden, Tide pool and Starfield banners need a saved score (`internal.banner_unlocked`). Throttled to 10 changes a minute.
+- `game_sessions` and `game_scores`: no browser access at all. `start_game()` opens a round (20 a minute at most) and `submit_score()` saves it once. The database measures how long the round took and rejects scores above `internal.plausible_score()` for that time. `src/games/rules.js` holds the same limits for the browser.
+- Views `game_leaderboard` (best score per member and game) and `game_daily` (today's best, UTC) expose username, avatar and role only. SELECT is granted to `anon` and `authenticated`, nothing else.

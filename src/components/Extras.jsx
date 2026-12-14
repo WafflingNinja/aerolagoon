@@ -1,16 +1,21 @@
-import React, { useEffect, useState } from 'react'
-import { Volume2, VolumeX, Sun, Sunset } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { Volume2, VolumeX, Sun, Sunset, Moon, Palette } from 'lucide-react'
 import { Art } from '../assets/svg/Art'
 import { prefs } from '../api/auth'
 import { useApp, Empty, Panel } from './ui'
 import { Stats } from './Widgets'
 import { tone } from '../lib/sound'
-import { LINKS } from '../pages/Legal'
+import { LINKS } from '../legal/pages'
 import { Badges, BackToTop } from './Retro'
 import { banStatus } from '../lib/bans'
+import { bubbleCount, THEME_LABELS } from '../lib/look'
+import { watchOffscreen } from '../lib/ambient'
+import { popped } from '../lib/achievements'
+const Customize = React.lazy(() => import('./Customize'))
 export function Options() {
-  const { me, theme, sound, refresh } = useApp(),
-    [error, set] = useState(false)
+  const { me, theme, sound, refresh, setLook } = useApp(),
+    [error, set] = useState(false),
+    [open, show] = useState(false)
   async function change(key, value) {
     set(false)
     if (me) {
@@ -23,16 +28,32 @@ export function Options() {
     } else localStorage.setItem('guest-' + key, value)
     refresh()
   }
+  const next = theme === 'Day' ? 'Sunset' : 'Day'
   return (
     <div className="row options">
       <button
         className="gel"
-        title={'Switch to ' + (theme === 'Day' ? 'Sunset' : 'Day')}
+        title={'Switch to ' + next}
         aria-label="Switch theme"
-        onClick={() => change('theme', theme === 'Day' ? 'Sunset' : 'Day')}
+        onClick={() => setLook({ theme: next })}
       >
-        {theme === 'Day' ? <Sun size={19} /> : <Sunset size={19} />}
-        <span>{theme}</span>
+        {theme === 'Day' || theme === 'Mint' ? (
+          <Sun size={19} />
+        ) : theme === 'Sunset' ? (
+          <Sunset size={19} />
+        ) : (
+          <Moon size={19} />
+        )}
+        <span>{THEME_LABELS[theme].split(' ')[0]}</span>
+      </button>
+      <button
+        className="gel"
+        aria-label="Customize the site"
+        title="Customize"
+        aria-haspopup="dialog"
+        onClick={() => show(true)}
+      >
+        <Palette size={19} />
       </button>
       <button
         className="gel"
@@ -46,15 +67,24 @@ export function Options() {
         {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
       </button>
       {error && <small role="alert">Could not save preference</small>}
+      {open && (
+        <React.Suspense fallback={null}>
+          <Customize close={() => show(false)} />
+        </React.Suspense>
+      )}
     </div>
   )
 }
+// Ambient soap bubbles behind the page. How many depends on the effects level; none at low or
+// off. Their animation is composited (transform only) and pauses in the background.
 export function Bubbles() {
-  const { sound } = useApp()
+  const { sound, fx } = useApp(),
+    count = bubbleCount(fx)
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!count) return
     const sky = document.querySelector('.sky svg')
-    let id
+    if (!sky) return
+    let id = 0
     function scroll() {
       if (!id)
         id = requestAnimationFrame(() => {
@@ -62,53 +92,73 @@ export function Bubbles() {
           id = 0
         })
     }
-    addEventListener('scroll', scroll)
+    addEventListener('scroll', scroll, { passive: true })
     return () => {
       removeEventListener('scroll', scroll)
       cancelAnimationFrame(id)
+      sky.style.transform = ''
     }
-  }, [])
+  }, [count])
+  if (!count) return null
+  // Bubbles float only in the strips beside the page, never behind text. Content that overlaps
+  // a moving layer has to be composited separately on every frame, which is what made
+  // scrolling and idle pages heavy before.
+  const bubble = (i) => (
+    <span
+      key={i}
+      className="soap"
+      style={{
+        left: `${8 + ((i * 37) % 50)}%`,
+        width: 14 + ((i * 23) % 30),
+        animationDuration: `${18 + i * 2}s`,
+        animationDelay: `${-i * 7}s`,
+      }}
+      onPointerDown={(e) => {
+        if (sound) tone(940)
+        const el = e.currentTarget
+        el.classList.add('pop')
+        setTimeout(() => el.classList.remove('pop'), 1600)
+        popped()
+      }}
+    />
+  )
+  const half = Math.ceil(count / 2)
   return (
     <div className="bubbles" aria-hidden="true">
-      {Array.from({ length: 12 }, (_, i) => (
-        <span
-          key={i}
-          className="soap"
-          style={{
-            left: `${i % 2 ? 96 - (i % 4) : 1 + (i % 3)}%`,
-            width: 18 + ((i * 23) % 48),
-            animationDuration: `${18 + i * 2}s`,
-            animationDelay: `${-i * 7}s`,
-          }}
-          onPointerDown={(e) => {
-            if (sound) tone(940)
-            const bubble = e.currentTarget
-            bubble.classList.add('pop')
-            setTimeout(() => bubble.classList.remove('pop'), 1600)
-          }}
-        />
-      ))}
+      <div className="strip left">{Array.from({ length: half }, (_, i) => bubble(i * 2))}</div>
+      <div className="strip right">
+        {Array.from({ length: count - half }, (_, i) => bubble(i * 2 + 1))}
+      </div>
     </div>
   )
 }
-export function Footer() {
-  const { theme } = useApp(),
-    [date, set] = useState(new Date())
+// Only this small element re-renders every second, not the whole footer.
+function Clock() {
+  const [date, set] = useState(() => new Date())
   useEffect(() => {
-    const t = setInterval(() => set(new Date()), 1000)
+    const t = setInterval(() => {
+      if (!document.hidden) set(new Date())
+    }, 1000)
     return () => clearInterval(t)
   }, [])
+  return <time>{date.toLocaleTimeString()}</time>
+}
+export function Footer() {
+  const { theme } = useApp(),
+    ref = useRef(null)
+  useEffect(() => watchOffscreen(ref.current), [])
   return (
-    <footer>
+    <footer ref={ref}>
       <div className="row">
-        <b>© {date.getFullYear()} AeroLagoon</b>
+        <b>© {new Date().getFullYear()} AeroLagoon</b>
         <a href="#home">Home</a>
         <a href="#forums">Forums</a>
+        <a href="#games">Games</a>
         <a href="#members">Members</a>
         <span className="spacer" />
         <Stats />
-        <span>{theme}</span>
-        <time>{date.toLocaleTimeString()}</time>
+        <span>{THEME_LABELS[theme] || theme}</span>
+        <Clock />
       </div>
       <div className="row footer-extras">
         <Badges />

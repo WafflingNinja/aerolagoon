@@ -1,14 +1,8 @@
 import React from 'react'
 import { Panel } from '../components/ui'
 import { operator, LEGAL_DATE, MIN_AGE } from '../legal/operator'
-export const PAGES = ['privacy', 'terms', 'rules', 'cookies', 'copyright']
-export const LINKS = [
-  ['privacy', 'Privacy Policy'],
-  ['terms', 'Terms of Service'],
-  ['rules', 'Community Rules'],
-  ['cookies', 'Cookies and storage'],
-  ['copyright', 'Copyright notices'],
-]
+import { PAGES, LINKS } from '../legal/pages'
+export { PAGES, LINKS }
 function Contact() {
   return operator.email ? (
     <a href={'mailto:' + operator.email}>{operator.email}</a>
@@ -392,6 +386,28 @@ function Cookies() {
             </td>
             <td>Local storage</td>
             <td>Remembers the last Lagoon Radio song and your volume.</td>
+            <td>Until cleared.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>lagoon-look</code>
+            </td>
+            <td>Local storage</td>
+            <td>
+              Remembers how you set up the site in Customize (theme, accent colour, background,
+              effects, text size). Members also keep a copy in their account.
+            </td>
+            <td>Until cleared.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>lagoon-games</code>, <code>lagoon-achievements</code>
+            </td>
+            <td>Local storage</td>
+            <td>
+              Your personal best minigame scores and the achievements you unlocked on this device.
+              Scores on the leaderboards are only saved when you are logged in and press Submit.
+            </td>
             <td>Until cleared.</td>
           </tr>
           <tr>

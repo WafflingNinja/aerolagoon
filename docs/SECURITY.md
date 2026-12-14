@@ -15,3 +15,5 @@ The browser is hostile. Every rule below is enforced in the database.
 - CSP meta tag restricting scripts to self and connections to the Supabase project.
 - Before every push, search the diff and build output for `service_role`.
 - Bots run as pg_cron jobs inside the database, never through the API, and a trigger caps their posts. The service role alone may call `run_bot`. Staff and bot accounts cannot sign in or receive messages, and signed-in requests cannot change their roles. See `docs/BOTS.md`.
+- Customization values are names from fixed lists, checked in the browser (`src/lib/look.js`) and again in the database. No colour, URL or CSS typed by a member reaches a style attribute. Mood lines are stored and shown as plain text.
+- Minigame scores are saved only through `start_game()` and `submit_score()`. The round time is measured by the database, so a score above what is possible in that time is refused. A determined player can still script a game in their own browser; the limits only stop impossible numbers.

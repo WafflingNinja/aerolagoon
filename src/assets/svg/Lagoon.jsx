@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { unlock } from '../../lib/achievements'
 const sequence = (length, fn) => Array.from({ length }, (_, i) => fn(i))
 function Gradient({ id, colors, horizontal = false }) {
   return (
@@ -139,7 +140,19 @@ function Dolphin() {
     </g>
   )
 }
+// Saying hello to the dolphin (clicking it) makes it hop. Five hellos unlock an achievement.
+function useHello() {
+  const count = useRef(0)
+  return (e) => {
+    const g = e.currentTarget
+    g.classList.remove('hop')
+    void g.getBBox()
+    g.classList.add('hop')
+    if (++count.current === 5) unlock('dolphin')
+  }
+}
 export function Lagoon() {
+  const hello = useHello()
   return (
     <svg
       className="panorama"
@@ -197,7 +210,9 @@ export function Lagoon() {
         <path strokeWidth="2" d="M380 157Q707 -56 943 54T1232 -14" />
         <path d="M350 141Q669 -30 931 58T1225 0" />
       </g>
-      <Dolphin />
+      <g className="dolphin-hit" onClick={hello}>
+        <Dolphin />
+      </g>
       <g fill="none" stroke="#fff">
         <ellipse cx="873" cy="186" rx="112" ry="9" opacity=".7" />
         <ellipse cx="873" cy="186" rx="84" ry="5" strokeWidth="3" />
