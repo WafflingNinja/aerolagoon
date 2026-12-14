@@ -44,5 +44,9 @@ React and Vite, hosted on GitHub Pages, with Supabase for accounts, the database
 
 Want to run your own copy, help out or check how it works? Start with [Developing AeroLagoon](docs/DEVELOPMENT.md). Found a bug or have an idea? [Open an issue](https://github.com/WafflingNinja/aerolagoon/issues), or post it on the forum.
 
+## License
+
+The code is available under the [MIT License](LICENSE). Posts on the forum belong to the people who wrote them.
+
 ## Documentation
 [Development](docs/DEVELOPMENT.md) · [Specification](PROMPT.md) · [Plan](docs/PLAN.md) · [Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Deploy](docs/DEPLOY.md) · [Performance](docs/PERFORMANCE.md) · [Test report](docs/TEST_REPORT.md) · [Open checks](docs/BLOCKED.md)
