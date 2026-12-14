@@ -1,0 +1,121 @@
+/* Effects levels and the rules that keep decoration cheap.
+
+   Measured in headless Chromium (see docs/PERFORMANCE.md): live backdrop blur on every panel,
+   on top of a background that never stopped moving, made the browser redraw and re-blur the
+   whole window on every frame. The page now uses no live blur, ambient motion uses only
+   transform and opacity, and every ambient animation stops while the window is in the
+   background or the element is scrolled out of view.
+
+   <html data-fx="off|low|normal|high"> is set by src/lib/look.js. Reduced motion forces "off". */
+
+/* Glass without live blur: a slightly denser tint reads the same over the still sky. */
+.welcome,
+.panel,
+footer,
+.guest-bar,
+.ticker,
+.splash-card,
+dialog::backdrop {
+  backdrop-filter: none;
+}
+.guest-bar,
+.ticker,
+.splash-card {
+  background: var(--glass-solid, var(--surface));
+}
+
+/* Ambient animations stop while the window is hidden or in the background, and for elements
+   outside the viewport (src/lib/ambient.js). One-shot entrance animations are not paused, so
+   content never stays invisible. */
+html[data-paused] :is(.soap, .ticker-belt, .shoal, .burst, .clouds, .orbit .ring, .orbit .art),
+.offscreen :is(.soap, .ticker-belt, .shoal, .burst),
+.offscreen.ticker .ticker-belt {
+  animation-play-state: paused !important;
+}
+
+/* The drifting clouds live inside the sky SVG, which Chromium repaints in full on every frame
+   of an SVG animation. Only the "high" level keeps them moving. */
+.clouds {
+  animation: none;
+}
+[data-fx='high'] .clouds {
+  animation: drift 34s ease-in-out infinite alternate;
+}
+
+/* Bubbles: a plain gradient is enough at normal level; the inner glow returns at high. */
+.soap {
+  box-shadow: none;
+  border-color: #ffffffb0;
+  background:
+    radial-gradient(ellipse 60% 40% at 40% 15%, #ffffffc0, transparent 76%),
+    radial-gradient(circle at 50% 50%, transparent 58%, #8ff6ff66 70%, #ffb3ec55 88%, #fff9 100%);
+  will-change: transform;
+  contain: strict;
+}
+[data-fx='high'] .soap {
+  box-shadow:
+    inset -3px -3px 7px #ffa5e68c,
+    inset 3px 3px 6px #82fdff,
+    0 2px 9px #1e73c044;
+}
+
+/* Low: still scenery and a ticker you can scroll by hand. */
+:is([data-fx='low'], [data-fx='off']) :is(.bubbles, .trail) {
+  display: none;
+}
+:is([data-fx='low'], [data-fx='off']) :is(.ticker-belt, .shoal, .burst, .orbit .ring, .orbit .art) {
+  animation: none;
+}
+:is([data-fx='low'], [data-fx='off']) .ticker ul[aria-hidden] {
+  display: none;
+}
+:is([data-fx='low'], [data-fx='off']) .ticker ul {
+  min-width: 0;
+}
+:is([data-fx='low'], [data-fx='off']) .ticker-track {
+  overflow-x: auto;
+  mask-image: none;
+}
+:is([data-fx='low'], [data-fx='off']) .shoal {
+  right: 12px;
+}
+
+/* Off: no motion at all, the same as the reduced-motion preference. */
+[data-fx='off'] *,
+[data-fx='off'] *::before,
+[data-fx='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Bubble strips beside the page (see Bubbles in components/Extras.jsx). The page is
+   min(1180px, 96%) wide, so each strip is the space left over on one side. Too narrow, and the
+   bubbles are left out. */
+.bubbles {
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.bubbles .strip {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - min(1180px, 96vw)) / 2 - 8px);
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+.bubbles .left {
+  left: 0;
+}
+.bubbles .right {
+  right: 0;
+}
+@media (max-width: 1300px) {
+  .bubbles {
+    display: none;
+  }
+}

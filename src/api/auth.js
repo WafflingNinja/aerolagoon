@@ -18,6 +18,8 @@ export const watchAuth = (fn, recovery) => {
   return () => data.subscription.unsubscribe()
 }
 export const prefs = (args) => get(db.rpc('preferences', args))
+// Stores the member's Customize choices. The database checks every value again.
+export const saveLook = (look) => get(db.rpc('save_look', { p_look: look }))
 export const account = async (id) => {
   const [profile, settings, ban] = await Promise.all([
     get(db.from('members').select().eq('id', id).single()),

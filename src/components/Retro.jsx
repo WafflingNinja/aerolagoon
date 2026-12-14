@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { watchOffscreen } from '../lib/ambient'
 import { Art } from '../assets/svg/Art'
 import { splitEmoticons } from '../lib/emoticons'
 import { useApp } from './ui'
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const mouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+const lively = () => ['normal', 'high'].includes(document.documentElement.dataset.fx)
 
 // Plain text with emoticon codes shown as icons. The code stays in the text for copy and paste.
 export function Rich({ text }) {
@@ -27,7 +29,7 @@ export function Rich({ text }) {
 // A short sign-in screen on the first visit of a browser session. Any click or key skips it.
 export function Splash() {
   const [show, set] = useState(() => {
-    if (calm() || sessionStorage.getItem('lagoon-splash')) return false
+    if (calm() || !lively() || sessionStorage.getItem('lagoon-splash')) return false
     sessionStorage.setItem('lagoon-splash', 'seen')
     return true
   })
@@ -74,7 +76,7 @@ export function Trail() {
       alive = 0
     function move(e) {
       const now = performance.now()
-      if (e.pointerType !== 'mouse' || now - last < 45 || alive >= 14) return
+      if (e.pointerType !== 'mouse' || now - last < 45 || alive >= 14 || !lively()) return
       last = now
       alive++
       const bubble = document.createElement('span'),
@@ -102,7 +104,9 @@ export function Trail() {
 // A slow news ticker of real thread titles. It pauses on hover or focus.
 export function Ticker() {
   const { widgets } = useApp(),
-    items = widgets?.latest
+    items = widgets?.latest,
+    ref = useRef(null)
+  useEffect(() => watchOffscreen(ref.current), [items?.length])
   if (!items?.length) return null
   const list = (copy) => (
     <ul aria-hidden={copy || undefined}>
@@ -116,7 +120,7 @@ export function Ticker() {
     </ul>
   )
   return (
-    <section className="ticker" aria-label="Latest discussions">
+    <section className="ticker" aria-label="Latest discussions" ref={ref}>
       <a className="ticker-label" href="#latest">
         <Art name="star" size={20} />
         <span>Fresh in the lagoon</span>

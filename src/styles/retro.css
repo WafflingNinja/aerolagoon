@@ -3,31 +3,33 @@
 
 /* Custom cursors, only for a real mouse. Touch screens keep their own behaviour. */
 @media (hover: hover) and (pointer: fine) {
-  html {
+  html:not([data-cursors='off']) {
     cursor:
       url('../assets/cursors/arrow.svg') 3 3,
       auto;
   }
-  a,
-  button,
-  summary,
-  select,
-  label:has(> input[type='checkbox'], > input[type='radio']),
-  input[type='checkbox'],
-  input[type='radio'],
-  .soap,
-  .splash {
+  :root:not([data-cursors='off'])
+    :is(
+      a,
+      button,
+      summary,
+      select,
+      label:has(> input[type='checkbox'], > input[type='radio']),
+      input[type='checkbox'],
+      input[type='radio'],
+      .soap,
+      .splash
+    ) {
     cursor:
       url('../assets/cursors/link.svg') 3 3,
       pointer;
   }
-  input:not([type='checkbox'], [type='radio']),
-  textarea {
+  :root:not([data-cursors='off']) :is(input:not([type='checkbox'], [type='radio']), textarea) {
     cursor:
       url('../assets/cursors/text.svg') 16 16,
       text;
   }
-  button:disabled {
+  :root:not([data-cursors='off']) button:disabled {
     cursor:
       url('../assets/cursors/arrow.svg') 3 3,
       not-allowed;
