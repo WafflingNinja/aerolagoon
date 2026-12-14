@@ -139,7 +139,7 @@ const frames = (ms, scroll) =>
   )
 
 const t0 = Date.now()
-await page.goto(base + '#' + route, { waitUntil: 'load' })
+await page.goto(base + route, { waitUntil: 'load' })
 await page.waitForSelector(arg('wait', '.panel'), { timeout: 15000 })
 if (shot) {
   await page.screenshot({ path: shot, fullPage: arg('full', '') === '1' })

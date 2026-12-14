@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext, createContext } from 'react'
 import { Minus, Square, X, Copy } from 'lucide-react'
 import { Art } from '../assets/svg/Art'
+import { to } from '../router'
 export const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
 export const when = (value) =>
@@ -157,7 +158,7 @@ export function Name({ name, role }) {
 }
 export function Person({ user, large = false }) {
   return user ? (
-    <a className="person" href={'#member/' + user.id}>
+    <a className="person" href={to('#member/' + user.id)}>
       <span className="portrait">
         <Art name={user.avatar} size={large ? 68 : 28} />
         <i aria-label={user.status} title={user.status} className={'dot ' + user.status} />
@@ -173,9 +174,9 @@ export function Person({ user, large = false }) {
 export function Pages({ page, more, base }) {
   return (
     <div className="row pages">
-      {page > 1 && <a href={`#${base}/${page - 1}`}>‹ Previous</a>}
+      {page > 1 && <a href={to(`${base}/${page - 1}`)}>‹ Previous</a>}
       {(more || page > 1) && `Page ${page}`}
-      {more && <a href={`#${base}/${page + 1}`}>Next ›</a>}
+      {more && <a href={to(`${base}/${page + 1}`)}>Next ›</a>}
     </div>
   )
 }

@@ -100,7 +100,7 @@ try {
   await button('Show Live shoutbox').click()
   await page.setViewportSize({ width: 375, height: 812 })
   await button('Menu').click()
-  await page.locator('nav a[href="#register"]').click()
+  await page.locator('nav a[href="/aerolagoon/register"]').click()
   await page.waitForSelector('[name=confirm]')
   await matrix('register')
   await navigate('login', '.center form button')
@@ -112,12 +112,12 @@ try {
     parseEnv(readFileSync('.env.demo.local', 'utf8')).DEMO_PASSWORD,
   )
   await button('Log in').click()
-  await page.waitForSelector('nav a[href="#admin"]')
+  await page.waitForSelector('nav a[href="/aerolagoon/admin"]')
   await navigate('forums', '.directory .board')
-  await page.locator('.board a[href="#board/1"]').click()
-  await page.waitForSelector('.subject a[href^="#thread/"]')
+  await page.locator('.board a[href="/aerolagoon/board/1"]').click()
+  await page.waitForSelector('.subject a[href^="/aerolagoon/thread/"]')
   await matrix('board')
-  await page.locator('.subject a[href^="#thread/"]').first().click()
+  await page.locator('.subject a[href^="/aerolagoon/thread/"]').first().click()
   await page.waitForSelector('#reply textarea')
   await matrix('thread')
   await matrix('modal')
@@ -139,7 +139,7 @@ try {
   await navigate('admin/settings', '[name=tagline]')
   await check('settings')
   await navigate('messages', '.center .notice')
-  await page.locator('.center .notice a[href^="#messages/"]').first().click()
+  await page.locator('.center .notice a[href^="/aerolagoon/messages/"]').first().click()
   await page.waitForSelector('.message')
   await matrix('conversation')
   await navigate('notifications', '.center .notice')
@@ -149,7 +149,7 @@ try {
   await navigate('missing', '.center .empty')
   await page.getByText('Error 404').waitFor()
   await button('Log out').click()
-  await page.waitForSelector('nav a[href="#login"]')
+  await page.waitForSelector('nav a[href="/aerolagoon/login"]')
   await check('signed out')
   console.log(
     engine,
@@ -173,7 +173,7 @@ try {
     await page.locator('.center h2').count(),
     await page.locator('[role=alert]').count(),
     await page.evaluate(() => [
-      location.hash.split('/')[0],
+      location.pathname.split('/')[2],
       document.activeElement.tagName,
       innerWidth,
     ]),

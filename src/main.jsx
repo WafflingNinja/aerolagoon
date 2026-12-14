@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { directory } from './api/client'
-import { useRoute, authCallback } from './router'
+import { useRoute, authCallback, to, go } from './router'
 import { AppContext, Feedback } from './components/ui'
 import { Paint, Art } from './assets/svg/Art'
 import { Home } from './pages/Home'
@@ -63,6 +63,32 @@ function parade() {
   document.body.append(layer)
   setTimeout(() => layer.remove(), 7000)
 }
+const HOME_TITLE = document.title,
+  TITLES = {
+    forums: 'Forums',
+    latest: 'Latest discussions',
+    members: 'Members',
+    member: 'Member',
+    games: 'Lagoon Arcade',
+    game: 'Lagoon Arcade',
+    search: 'Search',
+    login: 'Log in',
+    register: 'Join',
+    forgot: 'Reset your password',
+    reset: 'Choose a new password',
+    rules: 'Community Rules',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Service',
+    cookies: 'Cookies and storage',
+    copyright: 'Copyright notices',
+    messages: 'Messages',
+    compose: 'New message',
+    notifications: 'Notifications',
+    saved: 'Saved',
+    following: 'Following',
+    unread: 'Unread',
+    admin: 'Dashboard',
+  }
 function App() {
   const route = useRoute(),
     [categories, set] = useState(),
@@ -73,7 +99,7 @@ function App() {
   }, [revision])
   const [uid, identify] = useState(),
     [me, profile] = useState(null)
-  useEffect(() => watchAuth(identify, () => (location.hash = 'reset')), [])
+  useEffect(() => watchAuth(identify, () => go('reset')), [])
   useEffect(() => {
     let valid = true
     if (uid)
@@ -100,6 +126,17 @@ function App() {
       : ['signup', 'email_change'].includes(authCallback?.type)
         ? 'Your email address is confirmed. Welcome to the lagoon!'
         : ''
+  // Each address gets its own title and canonical link, for tabs, history and search engines.
+  // A discussion sets its own title once it loads.
+  useEffect(() => {
+    const canonical = document.querySelector('link[rel=canonical]')
+    if (canonical) canonical.href = location.origin + to(route.hash)
+    if (name === 'thread' || name === 'post') return
+    const board =
+      name === 'board' && categories?.flatMap((c) => c.boards).find((b) => b.id == route.id)
+    const label = name === 'home' ? '' : board ? board.name : TITLES[name]
+    document.title = label ? `${label} • AeroLagoon` : HOME_TITLE
+  }, [route.hash, categories])
   const [hideCallback, hide] = useState(false),
     [menu, open] = useState(false),
     [notice, toast] = useState(''),
@@ -261,7 +298,7 @@ function App() {
       <Bubbles />
       <a
         className="skip"
-        href="#home"
+        href={to('home')}
         onClick={(e) => {
           e.preventDefault()
           document.querySelector('main').focus()
@@ -298,7 +335,7 @@ function App() {
         }}
       >
         <nav>
-          <a className="logo" href="#home">
+          <a className="logo" href={to('home')}>
             <Art name="globe" size={50} />
             <span className="wordart">AeroLagoon</span>
           </a>
@@ -312,41 +349,41 @@ function App() {
             <Menu size={20} />
           </button>
           <div id="links" className={menu ? 'navlinks expanded' : 'navlinks'}>
-            <a href="#home">
+            <a href={to('home')}>
               <House size={17} /> Home
             </a>
-            <a href="#forums">
+            <a href={to('forums')}>
               <MessagesSquare size={17} /> Forums
             </a>
-            <a href="#members">
+            <a href={to('members')}>
               <Users size={17} /> Members
             </a>
-            <a href="#games">
+            <a href={to('games')}>
               <Gamepad2 size={17} /> Games
             </a>
-            <a href="#search">
+            <a href={to('search')}>
               <Search size={17} /> Search
             </a>
             <span className="spacer" />
             {me ? (
               <>
-                <a href="#messages">Messages</a>
+                <a href={to('messages')}>Messages</a>
                 <BellMenu />
-                {staff(me) && <a href="#admin">Staff</a>}
+                {staff(me) && <a href={to('admin')}>Staff</a>}
                 <details>
                   <summary>My lagoon</summary>
                   <div className="dropdown">
                     <Person user={me} />
-                    <a href="#saved">Bookmarks</a>
-                    <a href="#following">Following</a>
-                    <a href="#unread">Unread discussions</a>
+                    <a href={to('saved')}>Bookmarks</a>
+                    <a href={to('following')}>Following</a>
+                    <a href={to('unread')}>Unread discussions</a>
                   </div>
                 </details>
                 <button
                   className="gel"
                   onClick={() =>
                     logout()
-                      .then(() => (location.hash = 'home'))
+                      .then(() => go('home'))
                       .catch(fail)
                   }
                 >
@@ -355,8 +392,8 @@ function App() {
               </>
             ) : (
               <>
-                <a href="#login">Log in</a>
-                <a href="#register" className="gel lime">
+                <a href={to('login')}>Log in</a>
+                <a href={to('register')} className="gel lime">
                   Join
                 </a>
               </>
@@ -377,19 +414,19 @@ function App() {
               <p>{data?.site.tagline}</p>
               {uid === null && (
                 <p className="guest-note">
-                  A small, new forum run by real people. Read everything as a guest, or join for
-                  free to post, react and chat.
+                  Aero Lagoon is a small, new forum run by real people. Read everything as a guest,
+                  or join for free to post, react and chat.
                 </p>
               )}
               <Stats />
               {uid === null ? (
-                <a className="gel lime" href="#register">
+                <a className="gel lime" href={to('register')}>
                   Join AeroLagoon
                 </a>
               ) : (
                 me && (
                   <p>
-                    Welcome back, {me.username}. <a href="#unread">See what is new</a>
+                    Welcome back, {me.username}. <a href={to('unread')}>See what is new</a>
                   </p>
                 )
               )}

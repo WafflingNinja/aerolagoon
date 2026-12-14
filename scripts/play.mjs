@@ -18,7 +18,7 @@ const base = 'http://127.0.0.1:4173/aerolagoon/'
 const out = 'test-results/'
 mkdirSync(out, { recursive: true })
 // Glide
-await page.goto(base + '#game/glide')
+await page.goto(base + 'game/glide')
 await page.getByRole('button', { name: 'Start swimming' }).click()
 await page.keyboard.down('ArrowUp')
 await page.waitForTimeout(1200)

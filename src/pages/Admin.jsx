@@ -14,6 +14,7 @@ import {
 import { dashboard, manage, moderate } from '../api/admin'
 import { Mod, staff } from '../components/Moderation'
 import { Stats } from '../components/Widgets'
+import { to } from '../router'
 function EditBoard({ board = false, item }) {
   const { categories } = useApp(),
     kind = board ? 'board' : 'category'
@@ -145,7 +146,7 @@ export default function Admin() {
           'activity',
           ...(me.role === 'admin' ? ['settings'] : []),
         ].map((key) => (
-          <a className="gel" key={key} href={'#admin/' + key}>
+          <a className="gel" key={key} href={to('#admin/' + key)}>
             {key}
           </a>
         ))}
@@ -160,7 +161,7 @@ export default function Admin() {
             <small>{when(r.created_at || r.deleted_at)}</small>
             {tab === 'reports' ? (
               <>
-                <a href={`#${r.kind}/${r.target}`}>Review {r.kind}</a>
+                <a href={to(`${r.kind}/${r.target}`)}>Review {r.kind}</a>
                 <p>{r.reason}</p>
                 <Form submit={(v) => moderate(v.state, r.id, v.notes)}>
                   <label>

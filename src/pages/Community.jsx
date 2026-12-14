@@ -1,3 +1,4 @@
+import { to, go } from '../router'
 import React, { useState } from 'react'
 import { Bell } from 'lucide-react'
 import {
@@ -73,7 +74,7 @@ export function Shoutbox() {
         </Form>
       ) : (
         <p className="join">
-          <a href="#register">Join</a> or <a href="#login">log in</a> to chat
+          <a href={to('register')}>Join</a> or <a href={to('login')}>log in</a> to chat
         </p>
       )}
     </Panel>
@@ -102,7 +103,7 @@ function Alerts({ compact = false }) {
             </Action>
           )}
           <a
-            href={'#' + n.target}
+            href={to('#' + n.target)}
             onClick={(e) => {
               const details = e.currentTarget.closest('details')
               if (details) details.open = false
@@ -115,7 +116,7 @@ function Alerts({ compact = false }) {
         </div>
       ))}
       {compact ? (
-        <a href="#notifications">All notifications</a>
+        <a href={to('notifications')}>All notifications</a>
       ) : (
         <Pages page={page} more={list.length > 15} base="notifications/all" />
       )}
@@ -182,7 +183,7 @@ function Mail() {
             run={async () => {
               if (confirm('Remove this conversation from your inbox?')) {
                 await mark('hide', id)
-                location.hash = 'messages'
+                go('messages')
               }
             }}
           >
@@ -192,14 +193,14 @@ function Mail() {
       )}
       {!rows.length && (
         <Empty>
-          No messages here. <a href="#compose">Write one</a>
+          No messages here. <a href={to('compose')}>Write one</a>
         </Empty>
       )}
       {list ? (
         rows.slice(0, 15).map((m) => (
           <div key={m.id} className="notice">
             {m.partner && <Person user={m.partner} />} {m.unread > 0 && <b>{m.unread} unread </b>}
-            <a href={'#messages/' + (m.conversation_id || m.id)}>{m.body.slice(0, 110)}</a>
+            <a href={to('#messages/' + (m.conversation_id || m.id))}>{m.body.slice(0, 110)}</a>
             <small>{when(m.created_at)}</small>
           </div>
         ))
@@ -234,9 +235,9 @@ export function Community() {
   ) : (
     <Panel title="Lagoon Messenger" icon="buddy">
       <div className="row">
-        <a href="#messages">Inbox</a>
-        <a href="#messages/sent">Sent messages</a>
-        <a href="#compose" className="gel">
+        <a href={to('messages')}>Inbox</a>
+        <a href={to('messages/sent')}>Sent messages</a>
+        <a href={to('compose')} className="gel">
           New message
         </a>
       </div>

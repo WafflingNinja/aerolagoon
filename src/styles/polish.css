@@ -655,14 +655,14 @@ nav .navlinks > * {
 nav .navlinks .dropdown {
   white-space: normal;
 }
-nav:has(a[href='#messages']) {
+nav:has(a[href$='/messages']) {
   gap: 12px;
 }
-nav:has(a[href='#messages']) .navlinks {
+nav:has(a[href$='/messages']) .navlinks {
   gap: 12px;
   font-size: 0.92rem;
 }
-nav:has(a[href='#messages']) .navlinks > a > svg {
+nav:has(a[href$='/messages']) .navlinks > a > svg {
   display: none;
 }
 .shout > .gel,
@@ -682,18 +682,18 @@ nav:has(a[href='#messages']) .navlinks > a > svg {
   row-gap: 9px;
 }
 @media (min-width: 941px) and (max-width: 1120px) {
-  nav:has(a[href='#messages']) .logo {
+  nav:has(a[href$='/messages']) .logo {
     font-size: 1.25rem;
     gap: 4px;
   }
-  nav:has(a[href='#messages']) .navlinks {
+  nav:has(a[href$='/messages']) .navlinks {
     gap: 8px;
     font-size: 0.84rem;
   }
-  nav:has(a[href='#messages']) .navlinks .gel {
+  nav:has(a[href$='/messages']) .navlinks .gel {
     padding: 5px 8px;
   }
-  nav:has(a[href='#messages']) .logo svg {
+  nav:has(a[href$='/messages']) .logo svg {
     width: 38px;
   }
 }

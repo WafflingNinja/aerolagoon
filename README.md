@@ -37,7 +37,7 @@ The eight demo accounts and their conversations are fictional. The numbers in th
 
 ```mermaid
 flowchart TD
-  P[GitHub Pages or local Vite server] --> B[React app and hash router]
+  P[GitHub Pages or local Vite server] --> B[React app and path router]
   B --> A[Feature modules in src/api]
   A -->|Email and password| U[Supabase Auth]
   A -->|Username and password| F[Username login handler]
@@ -96,7 +96,7 @@ The API tests create temporary accounts in the test database. Public registratio
 
 Follow the [release guide](docs/DEPLOY.md). Apply the reviewed migrations to a separate live project, publish the `username-login` Edge Function, configure Auth and confirm the owner's identity before assigning the initial administrator. Public registration always creates a member.
 
-For a repository named `aerolagoon`, set the two public Actions variables from the live project, select GitHub Actions as the Pages source and run the manual Pages workflow on `main`. It publishes only `dist/`. The Vite base is `/aerolagoon/`; hash routes keep deep links on that path. Verify the published site with two independent accounts before announcing it.
+For a repository named `aerolagoon`, set the two public Actions variables from the live project, select GitHub Actions as the Pages source and run the manual Pages workflow on `main`. It publishes only `dist/`. The Vite base is `/aerolagoon/`. Pages have normal addresses such as `/aerolagoon/thread/12`. The build writes a page with its own title and link preview for every board and discussion, plus `404.html` and `sitemap.xml` (`scripts/prerender.mjs`), so republish to list new discussions. Old `#thread/12` links still open. After a publish, submit `https://wafflingninja.github.io/aerolagoon/sitemap.xml` in Google Search Console. Verify the published site with two independent accounts before announcing it.
 
 ## Hosting limits
 

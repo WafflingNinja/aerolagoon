@@ -6,6 +6,7 @@ import { profileStyle, memberBests, saveProfileStyle } from '../api/games'
 import { GAME_INFO, GAME_IDS } from '../games/rules'
 import { byId, scoreAchievements } from '../lib/achievements'
 import { ACCENTS } from '../lib/look'
+import { to } from '../router'
 
 // Profile decoration. Banner and accent are names from fixed lists (checked again by the
 // database), never colours or URLs typed by a member. The mood line is shown as plain text.
@@ -106,7 +107,7 @@ export function Scores({ bests, showcase }) {
   if (!played.length)
     return (
       <p>
-        No saved game scores yet. <a href="#games">Visit the arcade</a>
+        No saved game scores yet. <a href={to('games')}>Visit the arcade</a>
       </p>
     )
   const order =
@@ -116,7 +117,11 @@ export function Scores({ bests, showcase }) {
   return (
     <div className="score-cards">
       {order.map((g) => (
-        <a key={g} href={'#game/' + g} className={'score-card' + (g === showcase ? ' star' : '')}>
+        <a
+          key={g}
+          href={to('#game/' + g)}
+          className={'score-card' + (g === showcase ? ' star' : '')}
+        >
           <Art name={GAME_INFO[g].icon} size={34} />
           <span>
             <small>{GAME_INFO[g].name}</small>

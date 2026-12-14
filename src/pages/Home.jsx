@@ -1,6 +1,7 @@
 import React from 'react'
 import { Panel, useApp, when, Name } from '../components/ui'
 import { Art } from '../assets/svg/Art'
+import { to } from '../router'
 export function Home() {
   const { categories } = useApp()
   return (
@@ -30,7 +31,7 @@ export function Home() {
               <div key={b.id} className="board">
                 <Art name={b.icon} size={43} />
                 <div className="subject">
-                  <a href={'#board/' + b.id}>{b.name}</a>
+                  <a href={to('#board/' + b.id)}>{b.name}</a>
                   <small>{b.description}</small>
                 </div>
                 <div className="numbers">
@@ -44,13 +45,13 @@ export function Home() {
                 <div className="latest">
                   {b.latest ? (
                     <>
-                      <a href={'#post/' + b.latest.post}>{b.latest.title}</a>
+                      <a href={to('#post/' + b.latest.post)}>{b.latest.title}</a>
                       <small>
                         <Name name={b.latest.username} role={b.latest.role} /> · {when(b.latest.at)}
                       </small>
                     </>
                   ) : (
-                    <a href={'#board/' + b.id}>No threads yet. Start the first one</a>
+                    <a href={to('#board/' + b.id)}>No threads yet. Start the first one</a>
                   )}
                 </div>
               </div>

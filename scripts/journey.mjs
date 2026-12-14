@@ -14,6 +14,7 @@ const ids = []
 const errors = []
 const run = randomUUID().slice(0, 8)
 const button = (page, name) => page.getByRole('button', { name, exact: true })
+// Writing a route into the hash makes the app move to its address, such as /aerolagoon/thread/3.
 const go = (page, route) => page.evaluate((hash) => (location.hash = hash), route)
 async function checked(req) {
   const { data, error } = await req
@@ -39,7 +40,7 @@ async function login(label) {
   })
   page.on('pageerror', (e) => errors.push(e.name))
   page.setDefaultTimeout(12000)
-  await page.goto(base + '#login')
+  await page.goto(base + 'login')
   assert.ok(
     (
       await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
@@ -48,7 +49,7 @@ async function login(label) {
   await page.fill('[name=username]', email)
   await page.fill('[name=password]', password)
   await button(page, 'Log in').click()
-  await page.waitForSelector('a[href="#messages"]')
+  await page.waitForSelector('a[href="/aerolagoon/messages"]')
   return { page, username, id: user.id }
 }
 let step = 'login'
@@ -70,7 +71,7 @@ try {
   await a.page.fill('.center textarea', 'An **original** post')
   await button(a.page, 'Create thread').click()
   await a.page.locator('article .prose strong').waitFor()
-  const route = await a.page.evaluate(() => location.hash)
+  const route = await a.page.evaluate(() => location.pathname.replace(/^\/aerolagoon\//, ''))
   await button(a.page, 'Bookmark').click()
   await button(a.page, 'Remove bookmark').waitFor()
   await button(a.page, 'Follow').click()
@@ -105,7 +106,7 @@ try {
   await button(a.page, 'Send message').click()
   await a.page.locator('.outgoing').waitFor()
   await go(b.page, 'messages')
-  await b.page.locator('.center .notice a[href^="#messages/"]').first().click()
+  await b.page.locator('.center .notice a[href^="/aerolagoon/messages/"]').first().click()
   await b.page.fill('.center textarea', 'Reply ' + run)
   await button(b.page, 'Send message').click()
   await a.page

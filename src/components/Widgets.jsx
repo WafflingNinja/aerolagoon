@@ -4,6 +4,7 @@ import { Shoutbox } from '../pages/Community'
 import { Radio } from './Radio'
 import { Art } from '../assets/svg/Art'
 import { enough, shownStats } from '../lib/activity'
+import { to } from '../router'
 // Real totals only. A number too small to be worth showing is left out, not rounded up.
 export function Stats() {
   const { widgets: w } = useApp(),
@@ -28,11 +29,11 @@ export function Left() {
     <aside className="left">
       <Panel title="Navigator" icon="globe">
         <div className="links">
-          <a href="#latest">Latest discussions</a>
+          <a href={to('latest')}>Latest discussions</a>
           {me && (
             <>
-              <a href="#unread">Unread threads</a>
-              <a href="#saved">Bookmarks</a>
+              <a href={to('unread')}>Unread threads</a>
+              <a href={to('saved')}>Bookmarks</a>
             </>
           )}
           {categories?.map((c) => (
@@ -41,7 +42,7 @@ export function Left() {
                 <Art name={c.icon} size={22} /> {c.name}
               </summary>
               {c.boards.map((b) => (
-                <a key={b.id} href={'#board/' + b.id}>
+                <a key={b.id} href={to('#board/' + b.id)}>
                   {b.name}
                 </a>
               ))}
@@ -83,7 +84,7 @@ export function Left() {
 function Topic({ r, detail }) {
   return (
     <div className="notice">
-      <a href={'#' + ('member' in r ? 'post/' : 'thread/') + r.id}>{r.title}</a>
+      <a href={to('#' + ('member' in r ? 'post/' : 'thread/') + r.id)}>{r.title}</a>
       <small>
         {detail || (
           <>

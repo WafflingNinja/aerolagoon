@@ -2,7 +2,8 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import { splitEmoticons } from './emoticons'
 const md = new MarkdownIt({ html: false, breaks: true })
-// Links to pages of this site, such as #board/3 or #thread/12. Nothing else may follow the hash.
+// Links to pages of this site are written as #board/3 or #thread/12. Nothing else may follow the
+// hash. They render as the page's real address, such as /aerolagoon/board/3.
 const ROUTE = /^#[a-z]+(\/[A-Za-z0-9_-]+)?$/
 md.validateLink = (value) => {
   if (ROUTE.test(value)) return true
@@ -19,6 +20,14 @@ md.renderer.rules.image = (tokens, i) => {
     src = md.utils.escapeHtml(token.attrGet('src') || ''),
     alt = md.utils.escapeHtml(token.content.trim() || 'picture')
   return `<a href="${src}" title="Opens an image from another site">Image: ${alt}</a>`
+}
+const link =
+  md.renderer.rules.link_open ||
+  ((tokens, i, options, env, self) => self.renderToken(tokens, i, options))
+md.renderer.rules.link_open = (tokens, i, ...rest) => {
+  const href = tokens[i].attrGet('href')
+  if (ROUTE.test(href)) tokens[i].attrSet('href', import.meta.env.BASE_URL + href.slice(1))
+  return link(tokens, i, ...rest)
 }
 md.renderer.rules.s_open = () => '<u>'
 md.renderer.rules.s_close = () => '</u>'
@@ -50,6 +59,13 @@ DOMPurify.addHook('uponSanitizeAttribute', (node, data) => {
   if (data.attrName === 'class' && !/^emo emo-[a-z]+$/.test(data.attrValue)) data.keepAttr = false
   if (data.attrName === 'role' && data.attrValue !== 'img') data.keepAttr = false
 })
+// Outside links over HTTP(S), or the address of a page of this site made from a route above.
+const SAFE_URI = new RegExp(
+  '^(https?://|' +
+    import.meta.env.BASE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+    '[a-z]+(/[A-Za-z0-9_-]+)?$)',
+  'i',
+)
 export function markdown(text) {
   return DOMPurify.sanitize(md.render(text), {
     ALLOWED_TAGS: [
@@ -75,6 +91,6 @@ export function markdown(text) {
       'span',
     ],
     ALLOWED_ATTR: ['href', 'title', 'class', 'role', 'aria-label'],
-    ALLOWED_URI_REGEXP: /^(https?:\/\/|#[a-z]+(\/[A-Za-z0-9_-]+)?$)/i,
+    ALLOWED_URI_REGEXP: SAFE_URI,
   })
 }
