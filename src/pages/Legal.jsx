@@ -75,8 +75,7 @@ function Privacy() {
       </table>
       <p>
         We do not use advertising or analytics tools, and we do not buy or build profiles of you.
-        The only third-party content is the optional Lagoon Radio player and images members embed,
-        both described below.
+        The only third-party content is the optional Lagoon Radio player, described below.
       </p>
       <h3>2. What other people can see</h3>
       <p>
@@ -113,9 +112,13 @@ function Privacy() {
           details when you load the site.
         </li>
         <li>
-          <b>Other websites:</b> members can embed images from other sites in posts. Your browser
-          contacts that site to load the image, which shows it your IP address. We cannot control
-          this.
+          <b>Other websites:</b> images and links from other sites in posts are shown as links. Your
+          browser contacts that site, and shows it your IP address, only if you open the link.
+        </li>
+        <li>
+          <b>Cloudflare Turnstile</b>, when switched on, checks that a person and not a script is
+          using the sign-up, log-in and password reset forms. Cloudflare receives your IP address
+          and browser details when one of those forms loads.
         </li>
         <li>
           <b>YouTube (Google):</b> Lagoon Radio plays music through YouTube&apos;s privacy-enhanced
@@ -146,6 +149,10 @@ function Privacy() {
         </li>
         <li>
           Moderation reports and ban records are kept as long as needed to protect the community.
+        </li>
+        <li>
+          Login attempts by username (the username and your IP address) are kept for one day to stop
+          password guessing, then deleted.
         </li>
         <li>Provider logs and backups are kept for the periods those providers set.</li>
       </ul>

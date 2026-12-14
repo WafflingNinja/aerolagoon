@@ -462,4 +462,15 @@ function App() {
     </AppContext.Provider>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+// Another site could load this page in an invisible frame and trick people into clicking
+// (clickjacking). GitHub Pages cannot send X-Frame-Options or a frame-ancestors header, and a
+// meta CSP ignores frame-ancestors, so the app refuses to start inside a frame and offers a link.
+if (window.top !== window.self) {
+  const link = Object.assign(document.createElement('a'), {
+    href: location.href,
+    target: '_blank',
+    rel: 'noopener',
+    textContent: 'Open AeroLagoon in its own tab',
+  })
+  document.getElementById('root').replaceChildren(link)
+} else createRoot(document.getElementById('root')).render(<App />)

@@ -131,6 +131,7 @@ async function signIn(form, register) {
           }
         : await db.functions.invoke('username-login', { body: { username, password, captcha } })
       if (error?.name === 'FunctionsFetchError') throw Error(NETWORK)
+      if (error?.context?.status === 429 || data?.error === 'Too many attempts') throw Error(BUSY)
       if (error || !data?.access_token) throw denied()
       if ((await db.auth.setSession(data)).error) throw denied()
     }

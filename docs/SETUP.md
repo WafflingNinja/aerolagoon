@@ -26,6 +26,13 @@ The site has a Privacy Policy, Terms of Service, Community Rules, Cookies page a
 4. In Supabase, Authentication, URL Configuration: set the Site URL to the live site and add `https://wafflingninja.github.io/aerolagoon/` (and any local dev URL) to Redirect URLs. Confirmation and password reset links return there. Without this, those links fail.
 5. Account deletion is handled by request through the contact address. A self-service delete button is not built yet.
 
+## Email confirmation (recommended)
+
+The live project accepts sign-ups without confirming the email address (Authentication, Sign In / Providers, Email, "Confirm email" is off). Anyone can register with an address they do not own. To turn it on:
+
+1. Set up custom SMTP first (Authentication, Emails, SMTP Settings) with a mail provider. The built-in sender allows only 2 emails an hour, which is why registration hit the email quota before.
+2. Turn on "Confirm email". The site already tells new members to open the confirmation email when sign-up returns no session.
+
 ## CAPTCHA (Cloudflare Turnstile, optional)
 
 1. In the Cloudflare dashboard, open Turnstile and add a widget for `wafflingninja.github.io` (Managed mode). It gives a site key and a secret key.
