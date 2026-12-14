@@ -117,7 +117,7 @@ function App() {
       setLookState(next)
       storeLook(next)
     } else if (me?.settings?.theme && !localStorage.getItem('lagoon-look'))
-      setLookState((l) => ({ ...l, theme: me.settings.theme }))
+      setLookState((l) => cleanLook({ ...l, theme: me.settings.theme }))
   }, [me?.id])
   useEffect(() => {
     applyLook(look)

@@ -21,7 +21,14 @@ function EditBoard({ board = false, item }) {
     <details>
       <summary>{item?.name || 'Create ' + kind}</summary>
       <Form
-        submit={(fields) => manage((item ? 'edit ' : 'create ') + kind, item?.id, fields)}
+        submit={(fields) =>
+          manage(
+            (item ? 'edit ' : 'create ') + kind,
+            item?.id,
+            // An unchecked box is missing from FormData, so send a real true or false.
+            board ? { ...fields, staff_only: Boolean(fields.staff_only) } : fields,
+          )
+        }
         after={(f) => {
           if (!item) f.reset()
         }}

@@ -166,7 +166,7 @@ function Mail() {
       route: { id, page },
       events,
     } = useApp(),
-    state = useData(() => mail(id, page, me.id), [events.messages]),
+    state = useData(() => mail(id, page, me.id), [id, page, events.messages]),
     data = state.data
   if (!data) return <Feedback state={state} />
   const list = Array.isArray(data),

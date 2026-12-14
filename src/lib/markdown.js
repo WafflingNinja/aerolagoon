@@ -12,6 +12,14 @@ md.validateLink = (value) => {
     return false
   }
 }
+// Images from other sites are shown as links, never loaded on their own. An outside image would
+// tell its host the IP address and browser of everyone who read the post (a tracking pixel).
+md.renderer.rules.image = (tokens, i) => {
+  const token = tokens[i],
+    src = md.utils.escapeHtml(token.attrGet('src') || ''),
+    alt = md.utils.escapeHtml(token.content.trim() || 'picture')
+  return `<a href="${src}" title="Opens an image from another site">Image: ${alt}</a>`
+}
 md.renderer.rules.s_open = () => '<u>'
 md.renderer.rules.s_close = () => '</u>'
 // Turn emoticon codes in plain text into icons. Code spans and link text stay as typed.
@@ -54,7 +62,6 @@ export function markdown(text) {
       'em',
       'u',
       'a',
-      'img',
       'blockquote',
       'pre',
       'code',
@@ -67,7 +74,7 @@ export function markdown(text) {
       'h6',
       'span',
     ],
-    ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'role', 'aria-label'],
+    ALLOWED_ATTR: ['href', 'title', 'class', 'role', 'aria-label'],
     ALLOWED_URI_REGEXP: /^(https?:\/\/|#[a-z]+(\/[A-Za-z0-9_-]+)?$)/i,
   })
 }
