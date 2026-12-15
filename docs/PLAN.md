@@ -38,7 +38,7 @@ Applied to `aerolagoon-test` and live on 13 December 2026.
 - [x] Customize: themes (Day, Sunset, Night, Aurora, Mint), accent colours, backgrounds, effects levels including off, text size, density and pointers. Saved on the device and, for members, in their account.
 - [x] Profiles: banner, colour, mood line, section order, featured game, badges and game scores.
 - [x] Lagoon Arcade: Lagoon Glide, Pop Rush, Shell Match and Daily Bloom with leaderboards checked by the database, achievements and secrets.
-- [ ] Apply `20261215000100_customization_and_games.sql` to `aerolagoon-test`, run `tests/games-db.test.js`, then apply it to live (needs the owner's approval). Until then the site works, but leaderboards say they are unavailable, looks are kept on the device only and profile decorations cannot be saved.
+- [x] `20261215000100_customization_and_games.sql` is applied to `aerolagoon-test` and live, and its SQL checks pass on a local Postgres. `tests/games-db.test.js` has not been run against `aerolagoon-test` yet: on 15 December the cloud session's network did not allow that project's address.
 
 ## Second outside review (14 December 2026)
 
@@ -49,7 +49,9 @@ Read-only assessment of the live site. Checked against both projects through the
 - [x] Privacy policy: external images are links now, login attempts are kept one day, Cloudflare Turnstile is listed.
 - Password policy: already enforced by Auth on live (10 characters, mixed case, digit). No change.
 - Score plausibility and "remember me" storage: accepted as documented trade-offs.
-- [ ] Deploy (needs the owner's approval): apply `20261216000100` and `20261217000100` to `aerolagoon-test`, run the SQL checks, apply to live, then deploy `username-login`, then run the Pages workflow on `main`. Confirm that an evil-origin preflight gets no `Access-Control-Allow-Origin`.
+- [x] Deployed on 15 December 2026 with the owner's approval. The SQL checks for `20261215000100`, `20261216000100` and `20261217000100` passed on a local Postgres. Both migrations were applied to `aerolagoon-test`, then to live, and the function bodies match between the two. `username-login` version 3 is live. A preflight from another origin gets no `Access-Control-Allow-Origin`, the live site's origin does, and a failed username login is recorded by `login_gate()` with the visitor's address. The Pages build was already current with `main`, so it was not rerun.
+- [x] `20261218000100_rls_auto_enable_grants.sql`: guests and members can no longer call Supabase's own `rls_auto_enable()` event-trigger function through the API. Applied to both projects; the event trigger still runs.
+- Leaked password protection (HaveIBeenPwned) needs a Supabase Pro plan, so it stays off.
 - [ ] Owner settings: turn on email confirmation after setting up custom SMTP, and add the Turnstile key (`docs/SETUP.md`).
 - [ ] Realtime: confirm on `aerolagoon-test` with two members and a guest socket that private messages and notifications reach only their members.
 
