@@ -235,6 +235,7 @@ const QUIET = [
   'rules',
   'cookies',
   'copyright',
+  'about',
 ]
 export function GuestBar({ route }) {
   const [hidden, hide] = useState(() => sessionStorage.getItem('guest-bar') === 'hidden')
