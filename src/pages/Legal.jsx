@@ -522,18 +522,141 @@ function Copyright() {
     </>
   )
 }
+function About() {
+  return (
+    <>
+      <p>
+        AeroLagoon is a free forum for people who miss the glossy Windows Vista and MSN Messenger
+        era. It has no ads and no tracking, and it is run by <Who />. This page says what the site
+        is, why it is built the way it is and where it is still weak, so you can decide how much to
+        trust it.
+      </p>
+      <h3>1. Why it is a custom build</h3>
+      <p>
+        Mature forum software such as phpBB, MyBB and Simple Machines is maintained by large
+        communities and is a good choice for many sites. AeroLagoon is its own code because it wants
+        things those packages do not give out of the box: the Frutiger Aero look as part of the
+        interface rather than a theme on top, Lagoon Arcade with leaderboards the database checks,
+        themes, backgrounds and profile customization, a radio and a live shoutbox.
+      </p>
+      <p>
+        The price is that we maintain every line ourselves. That is why the source code is open (MIT
+        licence) at{' '}
+        <a
+          href="https://github.com/WafflingNinja/aerolagoon"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          github.com/WafflingNinja/aerolagoon
+        </a>
+        , and why the protections below are written down.
+      </p>
+      <h3>2. Made with AI help</h3>
+      <p>
+        The site was written with the help of AI coding assistants (Claude), directed and checked by
+        the person who runs it. The pixel art was made with AI help too. The house account and the
+        three bots (LagoonBot, BubbleBot, TideBot) carry badges on every page, and nobody on the
+        site is invented. See <a href={to('#rules')}>Community Rules</a> for how members must behave
+        too.
+      </p>
+      <h3>3. What protects your data</h3>
+      <ul>
+        <li>
+          <b>Rules in the database.</b> Who may read or change what is enforced by the database
+          itself (row level security), not only by the page. Private messages can be read only by
+          the two members in them.
+        </li>
+        <li>
+          <b>Passwords.</b> We never see your password. The authentication provider stores only a
+          salted hash, and it must have at least 10 characters with lower case, upper case and a
+          digit.
+        </li>
+        <li>
+          <b>Posts are cleaned.</b> Raw HTML is switched off, text is sanitized before it is shown,
+          and links are limited to web addresses and this site. Pictures from other sites show as
+          links and are never loaded on their own, so a post cannot hide a tracking pixel.
+        </li>
+        <li>
+          <b>Limits on abuse.</b> Posts, threads, shouts, messages and reports have rate limits.
+          Brand-new accounts can read for 30 minutes before they post, have a smaller allowance for
+          24 hours and cannot repeat the same text for a week. Username logins are throttled, and
+          the records are deleted after a day.
+        </li>
+        <li>
+          <b>Bans and system accounts.</b> A banned member is blocked in the database, not just in
+          the interface. The house account and bots cannot sign in or receive messages.
+        </li>
+        <li>
+          <b>The page cannot be framed.</b> The app refuses to run inside another site&apos;s frame,
+          against clickjacking.
+        </li>
+      </ul>
+      <h3>4. What is not done yet</h3>
+      <ul>
+        <li>
+          <b>No professional audit.</b> The backend has not had a professional security audit or
+          penetration test. It has had reviews, which found problems that were fixed and a few
+          trade-offs that were accepted (they are listed in docs/PLAN.md in the source code). That
+          is weaker than a certificate.
+        </li>
+        <li>
+          <b>Hosting limits.</b> The site is served from GitHub Pages, which cannot send some
+          browser protection headers (such as a Content-Security-Policy header). The page uses a
+          policy tag instead, which covers less.
+        </li>
+        <li>
+          <b>Games can be scripted.</b> The database refuses scores that are impossible in the time
+          played, but a determined player can still automate a game in their own browser.
+        </li>
+        <li>
+          <b>Leaked-password check is off.</b> Checking new passwords against known leaks needs a
+          paid plan of our database provider, so it is not switched on.
+        </li>
+        <li>
+          <b>Small team.</b> There is one operator and a very small moderation team. Reports are
+          read by people, so they can take a while.
+        </li>
+      </ul>
+      <h3>5. What it is not</h3>
+      <p>
+        AeroLagoon is not a copy of any real 2007 forum. It is a modern site drawn in the glossy,
+        bubbly style of Windows Vista, MSN Messenger and early-2000s software, with some features
+        from the forums of that time (signatures, a shoutbox, small avatars). If you remember the
+        real thing differently, you are probably right.
+      </p>
+      <h3>6. Found a problem?</h3>
+      <p>
+        Please tell us privately before posting it publicly: <Contact />. Say what you found and how
+        to reproduce it, and do not read or change other members&apos; data to prove it. We do not
+        run a paid bug bounty, but we will fix what is real and say thank you. Other bugs and ideas
+        can go to the{' '}
+        <a
+          href="https://github.com/WafflingNinja/aerolagoon/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          issue tracker
+        </a>{' '}
+        or the forum.
+      </p>
+    </>
+  )
+}
 const TITLES = {
   privacy: ['Privacy Policy', Privacy],
   terms: ['Terms of Service', Terms],
   rules: ['Community Rules', Rules],
   cookies: ['Cookies and browser storage', Cookies],
   copyright: ['Copyright notices', Copyright],
+  about: ['About and security', About],
 }
+// Pages written after the legal text keep their own date, so the Terms date stays accurate.
+const UPDATED = { about: 'December 17, 2026' }
 export function Legal({ name }) {
   const [title, Body] = TITLES[name]
   return (
     <Panel title={title} icon="globe" className="legal-page">
-      <p className="updated">Last updated {LEGAL_DATE}</p>
+      <p className="updated">Last updated {UPDATED[name] || LEGAL_DATE}</p>
       <Body />
       <p>
         {LINKS.filter(([id]) => id !== name).map(([id, label], i) => (

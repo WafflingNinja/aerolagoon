@@ -79,6 +79,10 @@ const fixed = {
   terms: ['Terms of Service', 'The terms for using AeroLagoon.'],
   cookies: ['Cookies and storage', 'What AeroLagoon keeps in your browser.'],
   copyright: ['Copyright notices', 'Credits and licences for AeroLagoon.'],
+  about: [
+    'About and security',
+    'Why AeroLagoon is a custom build, how it is protected and what is not done yet.',
+  ],
 }
 for (const name of LEGAL) if (!fixed[name]) throw Error(`Add a title for the ${name} page`)
 for (const [route, [title, description]] of Object.entries(fixed))
@@ -87,7 +91,10 @@ for (const [route, [title, description]] of Object.entries(fixed))
 const today = new Date().toISOString().slice(0, 10)
 const entries = [
   ['', today],
-  ...['forums', 'latest', 'members', 'games', 'rules', 'privacy', 'terms'].map((r) => [r, today]),
+  ...['forums', 'latest', 'members', 'games', 'rules', 'privacy', 'terms', 'about'].map((r) => [
+    r,
+    today,
+  ]),
 ]
 let boards = [],
   threads = []
