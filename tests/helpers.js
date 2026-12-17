@@ -26,6 +26,14 @@ export async function member(role = 'member') {
     }),
   )
   track(user.id)
+  // New accounts cannot post for their first 30 minutes (20261218000200_newcomer_limits.sql), so
+  // test members are made to look a month old. tests/sql/newcomer_limits.sql covers the limits.
+  await ok(
+    admin
+      .from('profiles')
+      .update({ created_at: new Date(Date.now() - 30 * 864e5).toISOString() })
+      .eq('id', user.id),
+  )
   if (role !== 'member') await ok(admin.from('profiles').update({ role }).eq('id', user.id))
   const db = client()
   await ok(db.auth.signInWithPassword({ email, password: pass }))
