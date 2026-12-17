@@ -60,3 +60,10 @@ Read-only assessment of the live site. Checked against both projects through the
 - [x] Optional donations to the site's operator through any external platform, switched on by `VITE_DONATE_URL` (see `docs/SETUP.md`). Footer link, closable sidebar panel, and Privacy Policy and Terms paragraphs that appear only when it is set. Donating unlocks nothing.
 - [x] Bitcoin: `VITE_BITCOIN_ADDRESS` shows a receiving address with Copy and Open in wallet buttons, and legal text that Bitcoin payments are public and cannot be reversed.
 - [ ] Owner: set `VITE_DONATE_URL` and/or `VITE_BITCOIN_ADDRESS` as repository variables, then run the Pages workflow on `main`.
+
+## Raid of 17 December 2026
+
+A script and a few accounts registered the same day and flooded the forum: one account wrote 194 threads and 545 shouts in about an hour, others posted repeated flag spam, and there was one racist and one homophobic message. Eight accounts were banned on the live project and their threads, replies and shouts were removed (threads and replies are soft-deleted and can be restored; shouts are deleted).
+
+- [x] `20261218000200_newcomer_limits.sql`: new members cannot post for 30 minutes, have a much smaller per-minute allowance for 24 hours, and cannot repeat the same text within 10 minutes for 7 days. Moderators, admins, the house account, bots and database jobs are exempt. Checked on a local Postgres with `tests/sql/newcomer_limits.sql`. Not yet applied to `aerolagoon-test` or live.
+- [ ] Owner: add the Turnstile key and turn on email confirmation (`docs/SETUP.md`). Without a CAPTCHA a script can still register accounts faster than people can ban them.
